@@ -22,16 +22,18 @@ who want a quick demo on the projector.
 ## Using Chat on a phone
 
 Browsers won't let a secure `https://` page (like the live site) talk to a plain
-`http://` server on your network. So the server hosts its own copy of the Chat
-page, and the phone opens the server's address. The setup steps are in the
-page under **Settings → Set up a server**; in short, for llama.cpp:
+`http://` server on your network. So a copy of the Chat page is hosted on the
+server, and the phone opens the server's address. Full steps are in the page
+under **Settings → Set up a server**. In short:
 
-```
-llama-server -m model.gguf -ngl 99 -c 8192 --jinja --host 0.0.0.0 --port 8080 --path www
-```
+- **Windows PC (Ollama):** set `OLLAMA_HOST=0.0.0.0` and `OLLAMA_ORIGINS=*`,
+  restart Ollama, then in a folder holding `chat/index.html` run
+  `python -m http.server 8000`. The phone opens `http://<PC address>:8000`.
+- **Jetson (llama.cpp):** save `chat/index.html` as `~/www/index.html` and run
+  `llama-server -m model.gguf -ngl 99 -c 8192 --jinja --host 0.0.0.0 --port 8080 --path ~/www`.
+  The phone opens `http://<Jetson address>:8080`.
 
-with `chat/index.html` saved as `www/index.html`, then open
-`http://<server address>:8080` on the phone.
+The page finds the server by itself the first time it's opened this way.
 
 ## What's new
 

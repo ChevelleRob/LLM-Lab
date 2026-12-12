@@ -18,7 +18,7 @@ the same rules. The README is for students and visitors; maintenance rules live 
 
 - The live site is `https://`, and browsers block `https` pages from calling `http://` addresses on the local network. A tool that calls a server must also work when the server itself hosts it (for llama.cpp: `llama-server --path <folder>`), so keep those tools self-contained: no files outside their own `index.html` are required for them to work (fonts and icons may fail to load; that's fine).
 - Use the OpenAI-compatible API (`/v1/models`, `/v1/chat/completions`) so the same tool works with llama.cpp and Ollama. llama.cpp-only extras (`/props`, `timings`) must be optional.
-- When the page was loaded over `http`, default the server address to `location.origin`.
+- Lab setup: Windows PCs run Ollama (page hosted with `python -m http.server 8000`, API on port 11434); Jetsons run llama.cpp (`llama-server --path`, port 8080). When a tool is loaded over `http` with no saved address, it tries `location.origin`, then port 11434 on the same host.
 
 ## Adding a new tool
 
