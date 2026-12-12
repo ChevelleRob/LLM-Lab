@@ -17,6 +17,13 @@ being developed and will be added soon.
 | Memory & quantization | [`memory/`](memory/) | Will a model fit, and how fast will it run: weights, KV cache and working memory for Llama and Qwen models at every quantization and context length, on 16 and 24 GB GPUs and Jetson Xavier and Orin. Works offline |
 | Chat | [`chat/`](chat/) | Chat from a phone with a model served by llama.cpp or Ollama on a PC or Jetson on the same network. Shows tokens per second, time to first token, context used, token probabilities with the top alternatives, thinking from reasoning models, the raw JSON request and response, and setup steps for each kind of server |
 
+## The book
+
+[`book/`](book/) holds the LLM Lab book: one Markdown file per chapter, each
+going with a tool, plus PDFs of each chapter and the whole book in
+[`book/pdf/`](book/pdf/). On the site, the [book page](https://chevellerob.github.io/LLM-Lab/book/)
+shows the chapters on a phone and has Print, PDF and Markdown buttons.
+
 ## Who it's for
 
 Students learning what an LLM is and how to run one locally, and instructors

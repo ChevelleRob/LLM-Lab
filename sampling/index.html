@@ -130,12 +130,16 @@ header.top{background:var(--panel);color:var(--onpanel);position:sticky;top:env(
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .seg button[aria-pressed="true"]{color:#0F1418} }
 .out{font-size:17px;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:3em;margin-top:6px}
 .out .w{color:var(--live);font-weight:700}
+
+.booklink{display:flex;align-items:center;gap:10px;margin:18px 0 0;padding:12px 14px;background:var(--c1bg);border-radius:10px;color:var(--c1);font-weight:600;text-decoration:none}
+.booklink:hover{text-decoration:underline}
+.booklink svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="inner">
-    <div class="brand"><h1><a href="../">LLM Lab</a></h1><span>Sampling: how a model picks the next token</span><span class="ver">v1.0</span><button class="themebtn" id="themeBtn" type="button"></button></div>
+    <div class="brand"><h1><a href="../">LLM Lab</a></h1><span>Sampling: how a model picks the next token</span><span class="ver">v1.1</span><button class="themebtn" id="themeBtn" type="button"></button></div>
   </div>
 </header>
 <main class="wrap">
@@ -205,6 +209,7 @@ header.top{background:var(--panel);color:var(--onpanel);position:sticky;top:env(
     <li><b>llama.cpp:</b> <code>--temp</code>, <code>--top-k</code>, <code>--top-p</code>, <code>--min-p</code> when starting <code>llama-server</code>, or the same names in each request.</li>
     <li><b>Ollama:</b> <code>temperature</code>, <code>top_k</code>, <code>top_p</code>, <code>min_p</code> in a Modelfile (<code>PARAMETER temperature 0.7</code>) or in each request’s <code>options</code>.</li>
   </ul></div></details>
+  <a class="booklink" href="../book/?c=04-sampling"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1.5 5.5-1.5 8 0v15c-2.5-1.5-5-1.5-8 0z"/><path d="M20 5c-3-1.5-5.5-1.5-8 0v15c2.5-1.5 5-1.5 8 0z"/></svg><span>Read more in the LLM Lab book: the Sampling chapter, to print or download</span></a>
 </main>
 <script>
 (function(){

@@ -162,7 +162,7 @@ details.think .tt{white-space:pre-wrap;border-left:3px solid var(--line);padding
 <body>
 <header class="top">
   <div class="inner">
-    <div class="brand"><h1><a href="../">LLM Lab</a></h1><span>Chat with a model on your network</span><span class="ver">v1.2</span><button class="themebtn" id="themeBtn" type="button"></button></div>
+    <div class="brand"><h1><a href="../">LLM Lab</a></h1><span>Chat with a model on your network</span><span class="ver">v1.3</span><button class="themebtn" id="themeBtn" type="button"></button></div>
   </div>
 </header>
 
@@ -261,6 +261,7 @@ cmake --build build --config Release -j</pre></li>
   --host 0.0.0.0 --port 8080 --path LLM-Lab</pre></li>
       <li>Allow port 8080 through Windows Firewall, find the address with <code>ipconfig</code> and open <code>http://that-address:8080</code> on the phone.</li>
     </ol></div></details>
+    <p style="margin:10px 0"><a href="../book/?c=02-running-a-model" style="color:var(--c1);font-weight:600">Read more in the LLM Lab book: Running a model on your network ›</a></p>
     <details class="help"><summary>Can’t connect?</summary><div><ul>
       <li>Is the phone on the same Wi-Fi as the server, not on mobile data? Some guest or school networks keep devices apart.</li>
       <li>Does it work in a browser on the server itself? Try <code>http://localhost:11434/v1/models</code> (Ollama) or <code>http://localhost:8080</code> (llama.cpp). If not, the server isn’t running.</li>

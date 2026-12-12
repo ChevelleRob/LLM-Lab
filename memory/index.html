@@ -160,12 +160,16 @@ table.fit tr.cur td:first-child{font-weight:700}
 .hwlist{display:grid;gap:2px;margin-top:6px}
 .hwlist .check{margin-top:4px}
 .hwlist small{color:var(--muted)}
+
+.booklink{display:flex;align-items:center;gap:10px;margin:18px 0 0;padding:12px 14px;background:var(--c1bg);border-radius:10px;color:var(--c1);font-weight:600;text-decoration:none}
+.booklink:hover{text-decoration:underline}
+.booklink svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="inner">
-    <div class="brand"><h1><a href="../">LLM Lab</a></h1><span>Memory & quantization: will it fit?</span><span class="ver">v1.0</span><button class="themebtn" id="themeBtn" type="button"></button></div>
+    <div class="brand"><h1><a href="../">LLM Lab</a></h1><span>Memory & quantization: will it fit?</span><span class="ver">v1.1</span><button class="themebtn" id="themeBtn" type="button"></button></div>
   </div>
 </header>
 <main class="wrap">
@@ -234,6 +238,7 @@ table.fit tr.cur td:first-child{font-weight:700}
     <li>Check the real numbers: <code>ollama ps</code> shows a model’s size and how much is on the GPU; llama.cpp prints its buffer sizes when it starts. Then measure the speed in Chat and compare it with the estimate here.</li>
   </ul></div></details>
   <div class="mini" id="mini" aria-hidden="true"><span class="lamp"></span><span class="mt" id="miniT"></span><b id="miniS"></b></div>
+  <a class="booklink" href="../book/?c=05-memory-and-quantization"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1.5 5.5-1.5 8 0v15c-2.5-1.5-5-1.5-8 0z"/><path d="M20 5c-3-1.5-5.5-1.5-8 0v15c2.5-1.5 5-1.5 8 0z"/></svg><span>Read more in the LLM Lab book: the Memory &amp; quantization chapter, to print or download</span></a>
   <p class="muted" style="font-size:14px">All numbers here are estimates. Real use is usually within about 10% for memory and within about 30% for speed.</p>
 </main>
 <script>

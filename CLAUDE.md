@@ -3,7 +3,7 @@
 LLM Lab is a set of single-file tools for learning about large language models
 (Llama and Qwen run locally with llama.cpp or Ollama on Windows PCs with Nvidia
 GPUs and Nvidia Jetson AGX Xavier / Orin boards), published with GitHub Pages
-from `main`. It is a sister site of PLC Lab and Electronics Lab and follows
+from `main`. The site has a `.nojekyll` file, so GitHub Pages serves files as they are (the book's `.md` files must be served raw); that means every file in the repo is published, including this one. It is a sister site of PLC Lab and Electronics Lab and follows
 the same rules. The README is for students and visitors; maintenance rules live here.
 
 ## Rules for every change
@@ -37,6 +37,13 @@ the same rules. The README is for students and visitors; maintenance rules live 
 3. Add a card for it in the `<ul class="tools">` list on the home page, with the same version number, and bump the home page version.
 4. Add a row to the Tools table in `README.md`.
 5. Add a section for the tool to `CHANGELOG.md`, plus a home page entry for the new card.
+
+## The book
+
+- `book/` has one Markdown file per chapter (`NN-name.md`; the glossary is `99-glossary.md`), written for students: plain language, worked examples with real numbers, **Try it** activities using the tool, and **Check yourself** questions. Keep to the Markdown the reader understands: headings, paragraphs, bold, italics with `*`, inline code, fenced code blocks, lists, tables, `>` quotes and links. Link tools as `../tokens/` and chapters as `?c=03-tokens`.
+- The chapter list is the `CH` array in `book/index.html` (the reader page); `book/make-pdfs.js` reads it from there.
+- **Every tool change that changes what it teaches updates its chapter too**, and every new tool gets a new chapter (with a link from the tool to the chapter, and from the chapter to the tool) and new Glossary terms. Facts in chapters follow the same `TO-VERIFY.md` rule as the tools.
+- After any chapter change, rebuild the PDFs with `node book/make-pdfs.js` (needs Node and Playwright with Chromium) and commit them. Book changes bump the book's version (reader page header and `CHANGELOG.md`).
 
 ## More labs (sister sites)
 

@@ -127,12 +127,16 @@ header.top{background:var(--panel);color:var(--onpanel);position:sticky;top:env(
 table.cmp{border-collapse:collapse;width:100%;font-size:15px;margin-top:6px}
 table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
 table.cmp td.n{font-family:var(--mono);text-align:right}
+
+.booklink{display:flex;align-items:center;gap:10px;margin:18px 0 0;padding:12px 14px;background:var(--c1bg);border-radius:10px;color:var(--c1);font-weight:600;text-decoration:none}
+.booklink:hover{text-decoration:underline}
+.booklink svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="inner">
-    <div class="brand"><h1><a href="../">LLM Lab</a></h1><span>Tokens: how a model reads text</span><span class="ver">v1.0</span><button class="themebtn" id="themeBtn" type="button"></button></div>
+    <div class="brand"><h1><a href="../">LLM Lab</a></h1><span>Tokens: how a model reads text</span><span class="ver">v1.1</span><button class="themebtn" id="themeBtn" type="button"></button></div>
   </div>
 </header>
 <main class="wrap">
@@ -178,6 +182,7 @@ table.cmp td.n{font-family:var(--mono);text-align:right}
     <li><b>Cost:</b> cloud AI services charge per token, in and out.</li>
     <li><b>Rule of thumb:</b> in English, a token is about ¾ of a word, or about 4 characters.</li>
   </ul></div></details>
+  <a class="booklink" href="../book/?c=03-tokens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1.5 5.5-1.5 8 0v15c-2.5-1.5-5-1.5-8 0z"/><path d="M20 5c-3-1.5-5.5-1.5-8 0v15c2.5-1.5 5-1.5 8 0z"/></svg><span>Read more in the LLM Lab book: the Tokens chapter, to print or download</span></a>
 </main>
 <script>
 (function(){
