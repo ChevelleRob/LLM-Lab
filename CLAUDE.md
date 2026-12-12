@@ -1,0 +1,48 @@
+# Notes for Claude
+
+LLM Lab is a set of single-file tools for learning about large language models
+(Llama and Qwen run locally with llama.cpp or Ollama on Windows PCs with Nvidia
+GPUs and Nvidia Jetson AGX Xavier / Orin boards), published with GitHub Pages
+from `main`. It is a sister site of PLC Lab and Electronics Lab and follows
+the same rules. The README is for students and visitors; maintenance rules live here.
+
+## Rules for every change
+
+- Each tool lives in its own folder as a single `index.html`, linked from the home page (`index.html`) and the README Tools table.
+- Every change bumps the version of what changed (the tool, or the home page) and adds an entry to `CHANGELOG.md`. A tool's version appears in its header, on its home-page card, and in `CHANGELOG.md`; keep all three in sync. Home page changes bump the home page's version (in its header and `CHANGELOG.md`).
+- Keep the shared look: dark header bar, Barlow font, light/dark color tokens, mobile-first.
+- Don't put changelogs in HTML comments.
+- Track unconfirmed facts in `TO-VERIFY.md`. When a tool states something that came from memory rather than the instructor or the docs (flags, API fields, memory sizes, speeds, model names), add an unticked item under that tool with where it appears. When the instructor confirms an item, move it to **Confirmed**; when they correct it, fix the tool (with a version bump) and then move it.
+
+## Tools that talk to a model server
+
+- The live site is `https://`, and browsers block `https` pages from calling `http://` addresses on the local network. A tool that calls a server must also work when the server itself hosts it (for llama.cpp: `llama-server --path <folder>`), so keep those tools self-contained: no files outside their own `index.html` are required for them to work (fonts and icons may fail to load; that's fine).
+- Use the OpenAI-compatible API (`/v1/models`, `/v1/chat/completions`) so the same tool works with llama.cpp and Ollama. llama.cpp-only extras (`/props`, `timings`) must be optional.
+- When the page was loaded over `http`, default the server address to `location.origin`.
+
+## Adding a new tool
+
+1. Make a new folder named for the tool, e.g. `tokens/`, and put the tool in
+   `tokens/index.html`. Keep it a single self-contained file.
+2. Match the look: copy the `:root` color tokens (light and dark), the Barlow /
+   JetBrains Mono fonts and the dark `header.top` bar from `chat/index.html`.
+   Show the tool's version (`v1.0`) in the header, and make the "LLM Lab" title
+   a link back to the home page (`<h1><a href="../">LLM Lab</a></h1>`).
+   Copy the theme button too: the early `ll-theme` script right after the
+   viewport meta, the `.themebtn` CSS (and its narrow-screen rules), the
+   `<button class="themebtn" id="themeBtn">` after the version, and the theme
+   script before `</body>`. The choice is shared by every page through
+   `localStorage` key `ll-theme`. Copy the icon and link-preview tags too.
+3. Add a card for it in the `<ul class="tools">` list on the home page, with the same version number, and bump the home page version.
+4. Add a row to the Tools table in `README.md`.
+5. Add a section for the tool to `CHANGELOG.md`, plus a home page entry for the new card.
+
+## More labs (sister sites)
+
+- The home page ends with a **More labs** section: one card per sister site (PLC Lab, Electronics Lab), linking to its live URL, with that site's icon in `assets/labs/<site>.svg`. Sister-site cards have no version number.
+- LLM Lab's own card still needs adding to PLC Lab's and Electronics Lab's More labs sections (with `assets/favicon.svg` copied to their `assets/labs/llm-lab.svg`), once this site is live.
+
+## Icons and link previews
+
+- `assets/` holds the site icon (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`). The PNGs are rendered from the SVG.
+- Every page has the icon `<link>`s and `og:` meta tags right after `<title>`; tool pages point to `../assets/`. There is no `social-preview.png` yet: when one is made (with the shared `social-preview.html` from PLC Lab), add the `og:image` tags and switch `twitter:card` to `summary_large_image`.
