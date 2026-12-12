@@ -154,7 +154,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 <body>
 <header class="top">
   <div class="inner">
-    <div class="brand"><h1><a href="../">LLM Lab</a></h1><span>The book</span><span class="ver">v1.0</span><button class="themebtn" id="themeBtn" type="button"></button></div>
+    <div class="brand"><h1><a href="../">LLM Lab</a></h1><span>The book</span><span class="ver">v1.1</span><button class="themebtn" id="themeBtn" type="button"></button></div>
   </div>
 </header>
 <main class="wrap" id="main"><p class="muted" style="margin-top:20px">Loading…</p></main>
@@ -169,6 +169,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
     { f:"03-tokens", t:"Tokens: how a model reads text", d:"Vocabularies, spaces, capitals, numbers, emoji, and why tokens matter.", tool:["tokens","Tokens"] },
     { f:"04-sampling", t:"Sampling: how a model picks the next token", d:"Greedy, temperature, top-k, top-p, min-p, the order they run in, and seeds.", tool:["sampling","Sampling"] },
     { f:"05-memory-and-quantization", t:"Memory & quantization: will it fit?", d:"Weights, quantization, the KV cache, why bandwidth sets the speed, and mixture of experts.", tool:["memory","Memory & quantization"] },
+    { f:"06-context-window", t:"Context window: why models forget", d:"What fits, what happens when it’s full, silent forgetting, and why longer isn’t free.", tool:["context","Context window"] },
     { f:"99-glossary", t:"Glossary", d:"Every key term, in one place." }
   ];
   var q = new URLSearchParams(location.search), c = q.get("c"), pdf = q.has("pdf");

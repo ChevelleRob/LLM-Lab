@@ -29,8 +29,9 @@ Chapter 5 explains why the amount of memory decides which models you can run, an
 | [Tokens](../tokens/) | How text is cut into the pieces a model reads | 3 |
 | [Sampling](../sampling/) | How a model picks each next token, and what temperature does | 4 |
 | [Memory & quantization](../memory/) | Whether a model fits on a GPU or Jetson, and how fast it will run | 5 |
+| [Context window](../context/) | What a model can keep in mind, and what it forgets when the conversation is too long | 6 |
 
-Every tool works on a phone. Sampling, Memory & quantization and part of Tokens work anywhere, even with no model running. Chat, and the real-model part of Tokens, need a model server on the lab network (Chapter 2).
+Every tool works on a phone. Sampling, Memory & quantization, Context window and part of Tokens work anywhere, even with no model running. Chat, and the real-model part of Tokens, need a model server on the lab network (Chapter 2).
 
 ## How to use this book
 

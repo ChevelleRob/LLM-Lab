@@ -8,7 +8,7 @@
 
 **Chat template**: the model's format for wrapping each message in special tokens before it reads the conversation.
 
-**Context (context window, context length)**: how many tokens the model can keep in mind at once, counting the system prompt, the whole conversation and the reply.
+**Context (context window, context length)**: how many tokens the model can keep in mind at once, counting the system prompt, the whole conversation and the reply. The server sets it (`-c` in llama.cpp, `num_ctx` in Ollama).
 
 **Expert (mixture of experts, MoE)**: a model made of many smaller "expert" parts, where a router picks a few for each token. All must fit in memory, but only a few are used per token.
 
@@ -17,6 +17,8 @@
 **GiB**: 1,073,741,824 bytes (2³⁰). Memory sizes are usually counted this way, even when written "GB".
 
 **Greedy**: always picking the most likely token. Same as temperature 0.
+
+**Hallucination**: a confident answer that is made up. Running out of context, or asking about things the model never learned, are common causes.
 
 **Hugging Face**: the main website for sharing models (`huggingface.co`).
 
@@ -42,13 +44,19 @@
 
 **Quantization**: storing each weight with fewer bits (like 4 instead of 16) so the model is smaller and faster, at a small cost in quality. Q4_K_M is the usual choice.
 
+**RAG (retrieval-augmented generation)**: searching documents for the few pieces that answer a question and adding only those to the prompt, instead of pasting whole documents.
+
 **Sampler**: the part that picks the next token from the model's probabilities, using settings like temperature, top-k, top-p and min-p.
 
 **Seed**: the starting number for the sampler's random choices. The same seed gives the same picks.
 
+**Sliding window**: handling a full context by dropping the oldest messages (usually keeping the system prompt) so the newest fit.
+
 **Special token**: a token that marks structure, like the start of a message or the end of an answer, instead of text.
 
 **Streaming**: sending the reply a few tokens at a time as it's written.
+
+**Summary (of a conversation)**: a short version of older messages put in their place when the context is full. It keeps the gist and loses details.
 
 **System prompt**: instructions sent before the conversation, every time, to set the model's behavior.
 

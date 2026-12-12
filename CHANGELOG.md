@@ -5,6 +5,7 @@ Each tool has its own version number, shown in its header bar.
 
 ## Home page (`index.html`)
 
+- **v1.5** Added the Context window card; book card: v1.1
 - **v1.4** New “The book” section with a card for the LLM Lab book; Chat, Tokens, Sampling and Memory & quantization cards updated to their new versions
 - **v1.3** Added the Memory & quantization card
 - **v1.2** Added the Tokens and Sampling cards; Chat card: v1.2
@@ -35,4 +36,9 @@ Each tool has its own version number, shown in its header bar.
 
 ## Book (`book/`)
 
+- **v1.1** New chapter 6, Context window; chapter 1 lists the new tool; Glossary adds hallucination, RAG, sliding window and summary; PDFs rebuilt
 - **v1.0** First version: chapters 1–5 (Start here; Running a model on your network; Tokens; Sampling; Memory & quantization) and a Glossary, as Markdown files, with a reader page for phones (contents, chapter pages with Print, PDF and Markdown buttons, and the whole book on one page), and PDFs of each chapter and the whole book in `book/pdf/`
+
+## Context window (`context/`)
+
+- **v1.0** First version: a scripted conversation (a technician gives their name, motor size and drive fault code, pastes manual pages, then asks what the assistant remembers) in a tiny 512, 1,024 or 2,048-token context, with a bar showing what the model sees. Choose what happens when it’s full: stop with an error, drop the oldest messages keeping the system prompt, cut from the very start, or summarize. Answers show remembered, forgot or made up, and the assistant stops following its rules when the system prompt is cut. Table of real context sizes in words, pages and KV cache memory

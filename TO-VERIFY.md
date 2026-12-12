@@ -52,6 +52,14 @@ Each item says where it appears: tool → tab or page.
 - [ ] **Ollama’s default download is Q4_K_M.** *Memory → Quantization*
 - [ ] **Settings:** llama.cpp `-fa on -ctk q8_0 -ctv q8_0`; Ollama `OLLAMA_CONTEXT_LENGTH`, `num_ctx`, `OLLAMA_FLASH_ATTENTION=1`, `OLLAMA_KV_CACHE_TYPE=q8_0`; `ollama ps` shows size and GPU share. *Memory → What to notice*
 
+## Context window
+
+- [ ] **Ollama** drops the oldest messages but keeps the system prompt when a conversation is longer than its context. *Book ch. 6 → When the context is full*
+- [ ] **Ollama’s default context** is only a few thousand tokens unless `OLLAMA_CONTEXT_LENGTH` or `num_ctx` is set. *Book ch. 6 → How big is a context?*
+- [ ] **llama-server** returns an error when a request is longer than its context, and `--parallel N` splits `-c` between N conversations. *Book ch. 6*
+- [ ] **Trained context:** Llama 3.1 128K; Qwen3 32K to 128K. *Book ch. 6*
+- [ ] **A manual page is about 400–600 tokens.** *Book ch. 6 → What fills the context*
+
 ## Confirmed
 
 (none yet)
