@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* Theme chosen with the header button (Auto / Light / Dark), shared by every LLM Lab page */try{var t=localStorage.getItem("ll-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>LLM Lab: Tokens, how a model reads text</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LLM Lab">
+<meta property="og:title" content="LLM Lab: Tokens, how a model reads text">
+<meta property="og:description" content="Type anything and see it split into tokens: the pieces a model really reads. Compare Llama and Qwen on your own servers.">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#E2E4DF; --surface:#F3F4F1; --surface2:#E9EBE6; --ink:#1D272F; --muted:#56626C;
+  --line:#BCC1BA; --live:#178F4C; --amber:#B97C00; --red:#C13D2B; --panel:#2A3640; --onpanel:#EEF1F2;
+  --c1:#1F5FA8; --c1bg:#DCE7F5; --c2:#9A6400; --c2bg:#F6E7C8; --c3:#177A45; --c3bg:#D6EEDF; --redbg:#F6DAD5;
+  --sans:"Barlow", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#141A1F; --surface:#1D252C; --surface2:#242E36; --ink:#E5EAED; --muted:#9AA7B1;
+    --line:#34414B; --live:#3BD681; --amber:#E8B04A; --red:#F07A66; --panel:#0F1418; --onpanel:#E5EAED;
+    --c1:#8DB8F0; --c1bg:#1D3150; --c2:#E8B04A; --c2bg:#3A2E14; --c3:#5FD39A; --c3bg:#163626; --redbg:#4A211B;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#141A1F; --surface:#1D252C; --surface2:#242E36; --ink:#E5EAED; --muted:#9AA7B1;
+  --line:#34414B; --live:#3BD681; --amber:#E8B04A; --red:#F07A66; --panel:#0F1418; --onpanel:#E5EAED;
+  --c1:#8DB8F0; --c1bg:#1D3150; --c2:#E8B04A; --c2bg:#3A2E14; --c3:#5FD39A; --c3bg:#163626; --redbg:#4A211B;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px calc(48px + env(safe-area-inset-bottom,0px))}
+h2{font-size:21px;margin:24px 0 4px;font-weight:700}
+p{margin:6px 0}
+.muted{color:var(--muted)}
+.intro{margin-top:18px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:15px;font-weight:600;min-height:40px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--c1);border-color:var(--c1);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0F1418}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .btn.primary{color:#0F1418} }
+.btn:disabled{opacity:.5;cursor:default}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=url],input[type=number],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{resize:vertical}
+.row{display:flex;gap:8px;align-items:center}
+.row > input{flex:1;min-width:0}
+.slider{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-top:12px}
+.slider label{font-size:15px;font-weight:600}
+.slider output{font-family:var(--mono);font-size:14px;text-align:right}
+.slider input{grid-column:1 / -1;width:100%;accent-color:var(--c1);min-height:28px}
+.slider small{grid-column:1 / -1;color:var(--muted);font-size:14px}
+.check{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:15px}
+.check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--c1);flex:none}
+.note{border-radius:8px;padding:10px 12px;margin:10px 0;font-size:15px}
+.note.warn{background:var(--c2bg);border-left:4px solid var(--c2)}
+.note p{margin:4px 0}
+details.help{border:1.5px solid var(--line);border-radius:8px;margin:8px 0;background:var(--surface)}
+details.help summary{padding:10px 12px;font-weight:600;cursor:pointer}
+details.help > div{padding:0 12px 12px}
+details.help ul,details.help ol{padding-left:20px;margin:6px 0}
+details.help li{margin:4px 0}
+code,pre{font-family:var(--mono);font-size:13px}
+code{background:var(--surface2);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+
+header.top{background:var(--panel);color:var(--onpanel);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.top .inner{max-width:760px;margin:0 auto;padding:12px 16px 12px}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.01em}
+.brand h1 a{color:inherit;text-decoration:none;display:inline-flex;align-items:baseline;gap:5px;padding:4px 0}
+.brand h1 a::before{content:"\2039";opacity:.6;font-weight:600}
+.brand h1 a:hover{text-decoration:underline;text-underline-offset:3px}
+.brand span{font-size:14px;opacity:.75}
+.brand .ver{margin-left:auto;font-family:var(--mono);font-size:12px;opacity:.6}
+.themebtn{display:inline-flex;align-items:center;gap:5px;margin-left:10px;align-self:center;background:transparent;border:1.5px solid rgba(255,255,255,.28);color:var(--onpanel);border-radius:6px;padding:3px 8px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2}
+.themebtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media (max-width:420px){ .brand > span:not(.ver){order:5;flex-basis:100%} }
+@media (max-width:340px){ .brand{flex-wrap:nowrap} .brand h1{white-space:nowrap} .brand > span:not(.ver){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{background:var(--surface2);border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;min-height:34px}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--c1bg);border-color:var(--c1);color:var(--c1)}
+#text{min-height:88px}
+.panel{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+.panel h3{margin:0;font-size:17px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.panel h3 small{font-weight:500;color:var(--muted);font-size:14px}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.count{background:var(--surface2);border-radius:8px;padding:6px 8px;text-align:center}
+.count b{display:block;font-family:var(--mono);font-size:20px}
+.count span{font-size:12px;color:var(--muted)}
+.count.main{background:var(--c1bg)} .count.main b{color:var(--c1)}
+.toks{line-height:2.1;font-family:var(--mono);font-size:15px;word-break:break-word}
+.t{border-radius:4px;padding:2px 1px;margin-right:2px;cursor:pointer;white-space:pre-wrap;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.t.k0{background:#CFE3FA} .t.k1{background:#F8DDB0} .t.k2{background:#CDEBD8} .t.k3{background:#EAD7F3} .t.k4{background:#F6D3CE}
+:root[data-theme="dark"] .t.k0{background:#1F3A5E} :root[data-theme="dark"] .t.k1{background:#4A3814} :root[data-theme="dark"] .t.k2{background:#1C4430} :root[data-theme="dark"] .t.k3{background:#3D2950} :root[data-theme="dark"] .t.k4{background:#552620}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .t.k0{background:#1F3A5E} :root:not([data-theme="light"]) .t.k1{background:#4A3814} :root:not([data-theme="light"]) .t.k2{background:#1C4430} :root:not([data-theme="light"]) .t.k3{background:#3D2950} :root:not([data-theme="light"]) .t.k4{background:#552620} }
+.t.byte{outline:1.5px dashed var(--muted);outline-offset:-1.5px}
+.t.sel{outline:2.5px solid var(--ink);outline-offset:0}
+.t .sp{opacity:.45}
+.ids{font-family:var(--mono);font-size:13px;color:var(--muted);word-break:break-all;margin-top:8px}
+.tinfo{margin-top:8px;font-size:15px;background:var(--surface2);border-radius:8px;padding:8px 10px}
+.tinfo code{font-size:14px}
+.opts{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
+.opts .check{margin-top:4px}
+.srv{display:grid;gap:6px}
+.srv .row{flex-wrap:nowrap}
+.srvstat{font-size:14px;color:var(--muted);margin-top:2px}
+.srvstat.ok{color:var(--live)} .srvstat.bad{color:var(--red)}
+table.cmp{border-collapse:collapse;width:100%;font-size:15px;margin-top:6px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+table.cmp td.n{font-family:var(--mono);text-align:right}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="inner">
+    <div class="brand"><h1><a href="../">LLM Lab</a></h1><span>Tokens: how a model reads text</span><span class="ver">v1.0</span><button class="themebtn" id="themeBtn" type="button"></button></div>
+  </div>
+</header>
+<main class="wrap">
+  <p class="intro">A language model never sees letters or words. It sees <b>tokens</b>: pieces of text, each with an ID number from the model’s vocabulary. Type below and watch your text get split.</p>
+
+  <label class="f" for="text">Your text</label>
+  <textarea id="text" rows="3" spellcheck="false">The motor's overload tripped at 480 volts.</textarea>
+  <div class="chips" id="examples" aria-label="Examples"></div>
+  <div class="opts">
+    <label class="check"><input type="checkbox" id="showSp" checked><span>Show spaces as ·</span></label>
+    <label class="check"><input type="checkbox" id="showIds"><span>Show the ID numbers</span></label>
+  </div>
+
+  <div id="panels"></div>
+
+  <div id="cmpBox" class="panel" hidden>
+    <h3>Side by side</h3>
+    <table class="cmp"><thead><tr><th>Tokenizer</th><th style="text-align:right">Tokens</th><th style="text-align:right">Characters per token</th></tr></thead><tbody id="cmpBody"></tbody></table>
+  </div>
+
+  <h2>Real models</h2>
+  <p>The toy tokenizer above only knows about 1,500 pieces. Llama 3 knows about 128,000 and Qwen about 152,000, so they split text differently. To see a real model’s tokens, connect to a llama.cpp server on your network (Ollama can only count tokens). Connect two, one running Llama and one running Qwen, to compare them.</p>
+  <div id="mixed" class="note warn" hidden><p><b>Connecting only works from a copy of this page hosted on your network.</b> You opened it from the secure website, and browsers block a secure page from calling a plain <code>http://</code> address. Open LLM Lab from your server instead (see Chat → Settings → Set up a server).</p></div>
+  <div class="srv">
+    <label class="f" for="urlA">Server 1</label>
+    <div class="row"><input type="url" id="urlA" placeholder="http://192.168.1.50:8080" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn primary" type="button" id="goA">Connect</button></div>
+    <div class="srvstat" id="statA"></div>
+    <label class="f" for="urlB">Server 2 (optional, to compare)</label>
+    <div class="row"><input type="url" id="urlB" placeholder="http://192.168.1.51:8080" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" type="button" id="goB">Connect</button></div>
+    <div class="srvstat" id="statB"></div>
+  </div>
+  <label class="check"><input type="checkbox" id="showToy" checked><span>Also show the toy tokenizer</span></label>
+
+  <h2>What to notice</h2>
+  <details class="help"><summary>Spaces belong to the next word</summary><div><p>Most tokenizers glue a space onto the <i>front</i> of the word after it, so <code>·motor</code> (with a space) and <code>motor</code> (at the start of a line) are two different tokens with different IDs. Turn on “Show spaces” to see it.</p></div></details>
+  <details class="help"><summary>Common words are one token, rare words are several</summary><div><p>The vocabulary is built from huge amounts of text: pieces that show up often get their own token. Try the “Rare word” and “Typos” examples. A typo can turn one token into three or four, and the model has to work harder to understand it.</p></div></details>
+  <details class="help"><summary>Capitals change everything</summary><div><p><code>hello</code>, <code>Hello</code> and <code>HELLO</code> are different tokens, or more than one. To the model they are as different as any other words; it learned that they mean the same thing from seeing them used.</p></div></details>
+  <details class="help"><summary>Numbers are chopped up</summary><div><p>Llama 3 splits long numbers into groups of up to three digits; Qwen gives every digit its own token. Either way the model doesn’t see <code>480</code> as a quantity, just as pieces, which is one reason LLMs make arithmetic mistakes.</p></div></details>
+  <details class="help"><summary>Emoji and other languages cost more</summary><div><p>When a character isn’t in the vocabulary, it falls back to its raw bytes: one token per byte, and an emoji is 4 bytes. Tokenizers trained mostly on English use more tokens for other languages, so the same message costs more and fills the context faster.</p></div></details>
+  <details class="help"><summary>Why tokens matter</summary><div><ul>
+    <li><b>Speed:</b> the model makes one token at a time. Chat shows this as tokens per second.</li>
+    <li><b>Memory:</b> the context window (how much the model can keep in mind) is counted in tokens, not words.</li>
+    <li><b>Cost:</b> cloud AI services charge per token, in and out.</li>
+    <li><b>Rule of thumb:</b> in English, a token is about ¾ of a word, or about 4 characters.</li>
+  </ul></div></details>
+</main>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id) };
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c] }) }
+
+  /* ---------- Toy tokenizer ----------
+     A small, made-up vocabulary that works like the real ones: text is first cut into words,
+     numbers and punctuation (each word keeps the space in front of it), then each chunk is
+     matched to the longest pieces in the vocabulary. Characters not in it fall back to bytes. */
+  var WORDS = ("the of and to a in is it that for on was with as at be this by from or have an they you not are but " +
+    "had his her she he we can all there were one will up out if about so what when which their more no time would " +
+    "has do some into them its than then only new very after also my just over how our because any these two way may " +
+    "well first even good much here should where your work me why now get make like back go know take see come think " +
+    "look want give use find tell ask try call need feel become leave put mean keep let begin seem help show hear play " +
+    "run move live believe hold bring happen write sit stand lose pay meet include continue set learn change lead " +
+    "understand watch follow stop start create speak read spend grow open walk win offer remember love consider appear " +
+    "buy wait serve die send expect build stay fall cut reach kill remain " +
+    "motor power voltage volts volt current amps amp relay switch sensor input output timer counter fuse breaker wire " +
+    "wiring ground load overload trip tripped circuit control panel machine pump valve fan light lamp button push pull " +
+    "high low hot cold fast slow speed level pressure temperature water air oil safety test check reset value address " +
+    "model language computer program data text word words token tokens number numbers answer question chat server phone " +
+    "network memory fast large small big little old young long short same different right left next last other every " +
+    "day days year years people world life hand part place case week company system group problem fact " +
+    "hello hi yes please thank thanks sorry once upon king dog cat house car door").split(" ");
+  var CAPS = "The A In It This I He She We They You What When If And But Hello Once Motor Llama Qwen".split(" ");
+  var PIECES = ("s es ed ing er ers est ly tion tions sion ment ments ness able ible al ial ize ise ism ist ian ians " +
+    "anti dis un re pre pro con com ex in im ion ent ant ence ance ful less ous ive ity ty ic ical ish ward ship hood " +
+    "ab ac ad ag al am an ap ar as at au av be bl br ca ce ch ci cl co cr ct de di do dr ea ec ed ee el em en ep er es " +
+    "et ev ew fi fl fo fr ga ge gh gl gr ha he hi ho id ie if ig il im in io ip ir is it iv ke la le li ll lo lu ly ma " +
+    "me mi mo mp mu na nd ne ng ni nk no ns nt ob oc od of og oi ol om on oo op or os ot ou ov ow pa pe pl po pp pr " +
+    "qu ra re ri ro ru sa sc se sh si sk sl sm so sp ss st su ta te th ti to tr ts tt tu ub ud ue ug ul um un up ur " +
+    "us ut ve wa we wh wi wo wr ya ye yo").split(" ");
+  var VOCAB = [], ID = Object.create(null);
+  function add(p){ if(!(p in ID)){ ID[p] = VOCAB.length; VOCAB.push(p); } }
+  for(var b = 0; b < 256; b++) add("<0x" + (b < 16 ? "0" : "") + b.toString(16).toUpperCase() + ">");
+  "!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~".split("").forEach(function(c){ add(c); add(" " + c); });
+  add(" "); add("  "); add("    "); add("\n"); add("\n\n"); add("'s"); add("'t"); add("'re"); add("'ll"); add("'ve"); add("'m"); add("'d");
+  "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function(c){ add(c); add(" " + c); });
+  for(var d = 0; d < 10; d++){ add(String(d)); add(" " + d); }
+  for(d = 10; d < 100; d++){ add(String(d)); add(" " + d); }
+  PIECES.forEach(function(p){ add(p); add(" " + p); });
+  WORDS.forEach(function(w){ add(w); add(" " + w); });
+  CAPS.forEach(function(w){ add(w); add(" " + w); });
+  var MAXLEN = VOCAB.reduce(function(m, p){ return Math.max(m, p.length) }, 0);
+
+  function utf8(ch){ return Array.from(new TextEncoder().encode(ch)) }
+  function toyTokenize(text){
+    var out = [];
+    var re = /'(?:s|t|re|ll|ve|m|d)\b| ?[A-Za-z]+| ?[0-9]{1,2}| ?[^\sA-Za-z0-9]+|\n+|[ \t]+(?!\S)|[ \t]+/g, m;
+    while((m = re.exec(text))){
+      var chunk = m[0], i = 0;
+      while(i < chunk.length){
+        var found = null;
+        for(var L = Math.min(MAXLEN, chunk.length - i); L > 0; L--){
+          var piece = chunk.substr(i, L);
+          if(piece in ID){ found = piece; break; }
+        }
+        if(found){ out.push({ id:ID[found], piece:found }); i += found.length; continue; }
+        /* not in the vocabulary: one token per UTF-8 byte (an emoji is 2 code units) */
+        var cp = chunk.codePointAt(i), ch = String.fromCodePoint(cp);
+        utf8(ch).forEach(function(byte, k, all){
+          out.push({ id:byte, piece:"", ch:ch, bytePart:(k + 1) + " of " + all.length, byte:byte });
+        });
+        i += ch.length;
+      }
+    }
+    return out;
+  }
+
+  /* ---------- Servers ---------- */
+  var KEY = "ll-chat", st = {};
+  try { st = JSON.parse(localStorage.getItem(KEY) || "{}") } catch(e){}
+  var urlB = ""; try { urlB = localStorage.getItem("ll-tokens-b") || "" } catch(e){}
+  var servers = [
+    { key:"A", url:st.url || (location.protocol === "http:" ? location.origin : ""), ok:false },
+    { key:"B", url:urlB, ok:false }
+  ];
+  $("urlA").value = servers[0].url; $("urlB").value = servers[1].url;
+  function base(s){ return (s.url || "").replace(/\/+$/,"").replace(/\/v1$/,"") }
+  function isMixed(u){ return location.protocol === "https:" && /^http:/i.test(u || "") }
+  $("mixed").hidden = location.protocol !== "https:";
+
+  function timeoutFetch(url, opt, ms){
+    var c = new AbortController(), t = setTimeout(function(){ c.abort() }, ms || 6000);
+    opt = Object.assign({ signal:c.signal }, opt || {});
+    return fetch(url, opt).then(function(r){ clearTimeout(t); return r }, function(e){ clearTimeout(t); throw e });
+  }
+  function postJSON(s, path, body, ms){
+    return timeoutFetch(base(s) + path, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) }, ms)
+      .then(function(r){ if(!r.ok){ var e = new Error("HTTP " + r.status); e.status = r.status; throw e; } return r.json(); });
+  }
+
+  function connect(s){
+    var stat = $("stat" + s.key);
+    s.url = $("url" + s.key).value.trim();
+    if(s.url && !/^https?:\/\//i.test(s.url)){ s.url = "http://" + s.url; $("url" + s.key).value = s.url; }
+    if(s.key === "A"){ st.url = s.url; try { localStorage.setItem(KEY, JSON.stringify(st)) } catch(e){} }
+    else { try { localStorage.setItem("ll-tokens-b", s.url) } catch(e){} }
+    s.ok = false; s.kind = null; s.model = ""; s.info = "";
+    if(!s.url){ stat.textContent = ""; stat.className = "srvstat"; update(); return; }
+    if(isMixed(s.url)){ stat.textContent = "Blocked by the browser: see the yellow note above."; stat.className = "srvstat bad"; update(); return; }
+    stat.textContent = "Connecting…"; stat.className = "srvstat";
+    timeoutFetch(base(s) + "/v1/models").then(function(r){ if(!r.ok) throw new Error("HTTP " + r.status); return r.json() }).then(function(j){
+      var m = (j.data || [])[0] || {};
+      s.model = m.id || ""; var meta = m.meta || {};
+      var bits = [];
+      if(meta.n_vocab) bits.push(meta.n_vocab.toLocaleString() + " tokens in its vocabulary");
+      if(meta.n_params) bits.push((meta.n_params / 1e9).toFixed(1) + " billion parameters");
+      s.info = bits.join(" · ");
+      /* llama.cpp can tokenize; anything else gets the count-only method */
+      return postJSON(s, "/tokenize", { content:"hi", with_pieces:true }, 4000).then(function(){ s.kind = "llama.cpp" }, function(){ s.kind = "count" });
+    }).then(function(){
+      s.ok = true;
+      stat.className = "srvstat ok";
+      stat.textContent = "Connected: " + (s.model || "model") + (s.kind === "count" ? " (counts only; this server can’t show the pieces)" : "");
+      update();
+    }).catch(function(e){
+      stat.className = "srvstat bad";
+      stat.textContent = "Couldn’t reach " + s.url + ". Is the server running, started for the network, and is the phone on the same Wi-Fi? (" + (e.name === "AbortError" ? "timed out" : e.message) + ")";
+      update();
+    });
+  }
+  $("goA").onclick = function(){ connect(servers[0]) };
+  $("goB").onclick = function(){ connect(servers[1]) };
+  ["A","B"].forEach(function(k, i){ $("url" + k).addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); connect(servers[i]); } }) });
+
+  function pieceText(p){
+    if(typeof p === "string") return { text:p };
+    if(Array.isArray(p)) return { text:"", bytes:p };   /* part of a character: raw bytes */
+    return { text:String(p) };
+  }
+  function serverTokenize(s, text){
+    if(!text) return Promise.resolve({ toks:[] });
+    if(s.kind === "llama.cpp"){
+      return postJSON(s, "/tokenize", { content:text, add_special:false, with_pieces:true }, 8000).then(function(j){
+        var t = j.tokens || [];
+        if(t.length && typeof t[0] === "number"){
+          /* older llama.cpp: no pieces, so turn each ID back into text */
+          return Promise.all(t.slice(0, 400).map(function(id){
+            return postJSON(s, "/detokenize", { tokens:[id] }, 8000).then(function(d){ return { id:id, piece:d.content } });
+          })).then(function(toks){ return { toks:toks } });
+        }
+        return { toks:t.map(function(x){ var p = pieceText(x.piece); return { id:x.id, piece:p.text, byte:p.bytes ? p.bytes[0] : undefined, bytes:p.bytes } }) };
+      });
+    }
+    /* Count only (Ollama): ask for a 1-token reply and read how many prompt tokens were used,
+       minus the tokens the chat template adds around an empty message */
+    function promptTokens(c){
+      return postJSON(s, "/v1/chat/completions", { model:s.model, messages:[{ role:"user", content:c }], max_tokens:1, temperature:0 }, 30000)
+        .then(function(j){ return (j.usage || {}).prompt_tokens });
+    }
+    var baseP = s.baseline != null ? Promise.resolve(s.baseline) : promptTokens("").then(function(n){ s.baseline = n; return n });
+    return baseP.then(function(b0){ return promptTokens(text).then(function(n){ return { count:(n != null && b0 != null) ? n - b0 : null } }) });
+  }
+
+  /* ---------- Rendering ---------- */
+  var sel = null;   /* {panel, index} */
+  function showPiece(t, showSp){
+    var s = t.piece || "";
+    if(!s && t.byte != null) return "<0x" + (t.byte < 16 ? "0" : "") + t.byte.toString(16).toUpperCase() + ">";
+    s = esc(s);
+    if(showSp) s = s.replace(/ /g, "<span class='sp'>·</span>");
+    return s.replace(/\n/g, "<span class='sp'>↵</span>\n");
+  }
+  function stats(text, n){
+    var words = (text.trim().match(/\S+/g) || []).length;
+    return '<div class="counts">' +
+      '<div class="count main"><b>' + (n == null ? "?" : n) + '</b><span>tokens</span></div>' +
+      '<div class="count"><b>' + Array.from(text).length + '</b><span>characters</span></div>' +
+      '<div class="count"><b>' + words + '</b><span>words</span></div>' +
+      '<div class="count"><b>' + (n ? (Array.from(text).length / n).toFixed(1) : "–") + '</b><span>chars per token</span></div></div>';
+  }
+  function panelHTML(pid, title, sub, text, res){
+    var showSp = $("showSp").checked, showIds = $("showIds").checked;
+    var h = '<div class="panel" data-pid="' + pid + '"><h3>' + esc(title) + (sub ? ' <small>' + esc(sub) + '</small>' : '') + '</h3>';
+    if(res.error){ return h + '<p class="muted">' + esc(res.error) + '</p></div>'; }
+    if(res.toks){
+      h += stats(text, res.toks.length) + '<div class="toks">';
+      res.toks.forEach(function(t, i){
+        var isSel = sel && sel.pid === pid && sel.i === i;
+        h += '<span class="t k' + (i % 5) + (t.piece ? "" : " byte") + (isSel ? " sel" : "") + '" data-i="' + i + '">' + showPiece(t, showSp) + '</span>';
+      });
+      h += '</div>';
+      if(showIds) h += '<div class="ids">[' + res.toks.map(function(t){ return t.id }).join(", ") + ']</div>';
+      if(sel && sel.pid === pid && res.toks[sel.i]){
+        var t = res.toks[sel.i];
+        h += '<div class="tinfo">Token ' + (sel.i + 1) + ' of ' + res.toks.length + ': ID <code>' + t.id + '</code>, ' +
+          (t.piece ? 'the piece <code>' + esc(JSON.stringify(t.piece)) + '</code>' : 'a raw byte' + (t.ch ? ', byte ' + t.bytePart + ' of <code>' + esc(t.ch) + '</code>, which isn’t in the vocabulary' : ' of a character the vocabulary doesn’t have')) + '.</div>';
+      } else h += '<p class="muted" style="font-size:14px;margin-top:6px">Tap a token to see its ID.</p>';
+    } else {
+      h += stats(text, res.count) + '<p class="muted" style="font-size:14px">This server can count tokens but can’t show the pieces. llama.cpp can.</p>';
+    }
+    return h + '</div>';
+  }
+
+  var results = {}, seq = 0, timer = null;
+  function update(){ clearTimeout(timer); timer = setTimeout(run, 250); }
+  function run(){
+    var text = $("text").value, my = ++seq;
+    var live = servers.filter(function(s){ return s.ok });
+    var jobs = [];
+    if($("showToy").checked || !live.length) results.toy = { title:"Toy tokenizer", sub:"in this page · " + VOCAB.length.toLocaleString() + " pieces", toks:toyTokenize(text) };
+    else delete results.toy;
+    ["A","B"].forEach(function(k){ delete results[k] });
+    live.forEach(function(s){
+      results[s.key] = { title:s.model || "Server " + (s.key === "A" ? 1 : 2), sub:s.info || s.kind, pending:true };
+      jobs.push(serverTokenize(s, text).then(function(r){ Object.assign(results[s.key], r, { pending:false }) },
+        function(e){ Object.assign(results[s.key], { pending:false, error:"Couldn’t get tokens from this server (" + (e.message || e) + ")." }) }));
+    });
+    draw(text);
+    if(jobs.length) Promise.all(jobs).then(function(){ if(my === seq) draw(text) });
+  }
+  function draw(text){
+    var order = ["A","B","toy"].filter(function(k){ return results[k] });
+    $("panels").innerHTML = order.map(function(k){
+      var r = results[k];
+      if(r.pending) return '<div class="panel"><h3>' + esc(r.title) + '</h3><p class="muted">Tokenizing…</p></div>';
+      return panelHTML(k, r.title, r.sub, text, r);
+    }).join("");
+    var rows = order.filter(function(k){ return !results[k].pending && !results[k].error });
+    $("cmpBox").hidden = rows.length < 2;
+    $("cmpBody").innerHTML = rows.map(function(k){
+      var r = results[k], n = r.toks ? r.toks.length : r.count, c = Array.from(text).length;
+      return "<tr><td>" + esc(r.title) + "</td><td class='n'>" + (n == null ? "?" : n) + "</td><td class='n'>" + (n ? (c / n).toFixed(1) : "–") + "</td></tr>";
+    }).join("");
+  }
+  $("panels").addEventListener("click", function(e){
+    var t = e.target.closest(".t"); if(!t) return;
+    var pid = t.closest(".panel").getAttribute("data-pid"), i = +t.getAttribute("data-i");
+    sel = (sel && sel.pid === pid && sel.i === i) ? null : { pid:pid, i:i };
+    draw($("text").value);
+  });
+
+  var EX = [
+    ["Plain English", "The motor's overload tripped at 480 volts."],
+    ["Rare word", "Antidisestablishmentarianism is a very long word."],
+    ["Typos", "teh moter overlod tripd agian"],
+    ["Capitals", "hello Hello HELLO hElLo"],
+    ["Numbers", "Set the timer preset to 12345 ms, then 3.14159."],
+    ["PLC", "TON T4:0 PRE 500 ACC 0 EN DN"],
+    ["Code", "if (temp > 80) { fan = true; }"],
+    ["Spanish", "El motor no arranca porque el fusible está quemado."],
+    ["Emoji", "Motor running ✅ Overheating 🔥🔥"]
+  ];
+  EX.forEach(function(x){
+    var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = x[0];
+    b.onclick = function(){ $("text").value = x[1]; sel = null; update(); };
+    $("examples").appendChild(b);
+  });
+  $("text").addEventListener("input", function(){ sel = null; update() });
+  ["showSp","showIds"].forEach(function(id){ $(id).addEventListener("change", function(){ draw($("text").value) }) });
+  $("showToy").addEventListener("change", update);
+
+  run();
+  servers.forEach(function(s){ if(s.url && !isMixed(s.url)) connect(s) });
+})();
+</script>
+<script>
+/* Theme button: cycles Auto (follow the device), Light and Dark; the choice is shared by every LLM Lab page */
+(function(){
+  var b=document.getElementById("themeBtn"); if(!b) return;
+  var ICON={auto:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>',
+    light:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    dark:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'};
+  var NAME={auto:"Auto",light:"Light",dark:"Dark"}, NEXT={auto:"light",light:"dark",dark:"auto"};
+  function get(){ try{ var t=localStorage.getItem("ll-theme"); return t==="light"||t==="dark"?t:"auto" }catch(e){ return "auto" } }
+  function apply(t){
+    if(t==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",t);
+    b.innerHTML=ICON[t]+"<span>"+NAME[t]+"</span>";
+    b.setAttribute("aria-label","Color theme: "+NAME[t]+". Change to "+NAME[NEXT[t]]);
+    b.title="Color theme: "+NAME[t]+(t==="auto"?" (follows this device)":"");
+  }
+  b.addEventListener("click",function(){ var t=NEXT[get()]; try{ if(t==="auto") localStorage.removeItem("ll-theme"); else localStorage.setItem("ll-theme",t) }catch(e){} apply(t); });
+  apply(get());
+})();
+</script>
+</body>
+</html>

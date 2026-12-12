@@ -12,6 +12,8 @@ being developed and will be added soon.
 
 | Tool | Folder | What it covers |
 |------|--------|----------------|
+| Tokens | [`tokens/`](tokens/) | Text split into tokens, with counts and IDs: a toy tokenizer that works anywhere, and real Llama and Qwen tokenizers side by side from llama.cpp servers |
+| Sampling | [`sampling/`](sampling/) | Temperature, top-k, top-p and min-p on a chart of next-token chances, with single and 100-pick sampling, seeds, server presets and sentence building. Works offline |
 | Chat | [`chat/`](chat/) | Chat from a phone with a model served by llama.cpp or Ollama on a PC or Jetson on the same network. Shows tokens per second, time to first token, context used, token probabilities with the top alternatives, thinking from reasoning models, the raw JSON request and response, and setup steps for each kind of server |
 
 ## Who it's for
@@ -19,21 +21,23 @@ being developed and will be added soon.
 Students learning what an LLM is and how to run one locally, and instructors
 who want a quick demo on the projector.
 
-## Using Chat on a phone
+## Using LLM Lab with your own servers
 
 Browsers won't let a secure `https://` page (like the live site) talk to a plain
-`http://` server on your network. So a copy of the Chat page is hosted on the
-server, and the phone opens the server's address. Full steps are in the page
-under **Settings → Set up a server**. In short:
+`http://` server on your network. So the server hosts its own copy of LLM Lab,
+and the phone opens the server's address. Get the folder with **Code → Download
+ZIP** or `git clone https://github.com/ChevelleRob/LLM-Lab`. Full steps are in
+Chat under **Settings → Set up a server**. In short:
 
 - **Windows PC (Ollama):** set `OLLAMA_HOST=0.0.0.0` and `OLLAMA_ORIGINS=*`,
-  restart Ollama, then in a folder holding `chat/index.html` run
-  `python -m http.server 8000`. The phone opens `http://<PC address>:8000`.
-- **Jetson (llama.cpp):** save `chat/index.html` as `~/www/index.html` and run
-  `llama-server -m model.gguf -ngl 99 -c 8192 --jinja --host 0.0.0.0 --port 8080 --path ~/www`.
+  restart Ollama, then run `python -m http.server 8000` in the LLM Lab folder.
+  The phone opens `http://<PC address>:8000`.
+- **Jetson (llama.cpp):** run
+  `llama-server -m model.gguf -ngl 99 -c 8192 --jinja --host 0.0.0.0 --port 8080 --path ~/LLM-Lab`.
   The phone opens `http://<Jetson address>:8080`.
 
-The page finds the server by itself the first time it's opened this way.
+Tools that talk to a server find it by themselves the first time they're opened this way.
+Sampling and the toy tokenizer in Tokens work anywhere, including the live site.
 
 ## What's new
 

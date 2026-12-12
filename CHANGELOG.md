@@ -5,10 +5,20 @@ Each tool has its own version number, shown in its header bar.
 
 ## Home page (`index.html`)
 
+- **v1.2** Added the Tokens and Sampling cards; Chat card: v1.2
 - **v1.1** Chat card: v1.1
 - **v1.0** First version: home page with the Chat card, and More labs cards for PLC Lab and Electronics Lab
 
 ## Chat (`chat/`)
 
+- **v1.2** Setup steps now host the whole LLM Lab folder on the server (download or clone it), so every tool works from the phone, not just Chat
 - **v1.1** Setup steps: Windows PCs now use Ollama (with Python hosting the page), Jetsons use llama.cpp, and Windows with llama.cpp is kept as an option. Opened from a server for the first time, the page finds the server by itself: the one that sent the page, or Ollama on the same computer. “Can’t connect?” covers Ollama too
 - **v1.0** First version: chat with a llama.cpp or Ollama server on your network. Settings for server address, model, system prompt, temperature, top-p and max tokens. Each reply shows tokens, tokens per second, time to first token, prompt speed and context used. Optional token probabilities: tap a token to see the model’s top 5 choices. Thinking from reasoning models (like Qwen3) folds into a “Thought for…” box. Under the hood: the last JSON request and response. Setup steps for a Windows PC, a Jetson and Ollama, a warning when the page is opened from the secure website, and a “Can’t connect?” checklist
+
+## Tokens (`tokens/`)
+
+- **v1.0** First version: type text, or tap an example (rare words, typos, capitals, numbers, a PLC instruction, code, Spanish, emoji), and see it split into tokens with counts of tokens, characters, words and characters per token. A toy tokenizer built into the page works anywhere; connect one or two llama.cpp servers to see a real model’s tokens and IDs side by side (Ollama gives counts only). Tap a token for its ID. Notes on spaces, rare words, capitals, numbers, emoji and why tokens matter
+
+## Sampling (`sampling/`)
+
+- **v1.0** First version: four sentences to finish with example next-token chances, from confident (“2 + 2 =”) to wide open (“Once upon a time”). Temperature, top-k, top-p and min-p sliders show which tokens are cut and how the chances change, with presets (Greedy, llama.cpp defaults, Ollama defaults, Focused, Wild) and the order each server applies them in. Pick one token or 100 at a time, with an optional fixed seed. Build a whole sentence token by token

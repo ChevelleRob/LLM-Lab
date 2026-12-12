@@ -17,8 +17,9 @@ the same rules. The README is for students and visitors; maintenance rules live 
 ## Tools that talk to a model server
 
 - The live site is `https://`, and browsers block `https` pages from calling `http://` addresses on the local network. A tool that calls a server must also work when the server itself hosts it (for llama.cpp: `llama-server --path <folder>`), so keep those tools self-contained: no files outside their own `index.html` are required for them to work (fonts and icons may fail to load; that's fine).
+- Tools that can work without a server should: Sampling and the Tokens toy tokenizer run fully in the page. A tool that needs a server shares the saved address (`localStorage` key `ll-chat`, field `url`).
 - Use the OpenAI-compatible API (`/v1/models`, `/v1/chat/completions`) so the same tool works with llama.cpp and Ollama. llama.cpp-only extras (`/props`, `timings`) must be optional.
-- Lab setup: Windows PCs run Ollama (page hosted with `python -m http.server 8000`, API on port 11434); Jetsons run llama.cpp (`llama-server --path`, port 8080). When a tool is loaded over `http` with no saved address, it tries `location.origin`, then port 11434 on the same host.
+- Lab setup: the server hosts the whole repo folder, so relative links between tools work. Windows PCs run Ollama (folder hosted with `python -m http.server 8000`, API on port 11434); Jetsons run llama.cpp (`llama-server --path ~/LLM-Lab`, port 8080). When a tool is loaded over `http` with no saved address, it tries `location.origin`, then port 11434 on the same host.
 
 ## Adding a new tool
 

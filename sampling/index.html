@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* Theme chosen with the header button (Auto / Light / Dark), shared by every LLM Lab page */try{var t=localStorage.getItem("ll-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>LLM Lab: Sampling, how a model picks the next token</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LLM Lab">
+<meta property="og:title" content="LLM Lab: Sampling, how a model picks the next token">
+<meta property="og:description" content="Temperature, top-k, top-p and min-p on a live chart of next-token probabilities. Pick tokens one at a time or a hundred at once and see what changes.">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#E2E4DF; --surface:#F3F4F1; --surface2:#E9EBE6; --ink:#1D272F; --muted:#56626C;
+  --line:#BCC1BA; --live:#178F4C; --amber:#B97C00; --red:#C13D2B; --panel:#2A3640; --onpanel:#EEF1F2;
+  --c1:#1F5FA8; --c1bg:#DCE7F5; --c2:#9A6400; --c2bg:#F6E7C8; --c3:#177A45; --c3bg:#D6EEDF; --redbg:#F6DAD5;
+  --sans:"Barlow", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#141A1F; --surface:#1D252C; --surface2:#242E36; --ink:#E5EAED; --muted:#9AA7B1;
+    --line:#34414B; --live:#3BD681; --amber:#E8B04A; --red:#F07A66; --panel:#0F1418; --onpanel:#E5EAED;
+    --c1:#8DB8F0; --c1bg:#1D3150; --c2:#E8B04A; --c2bg:#3A2E14; --c3:#5FD39A; --c3bg:#163626; --redbg:#4A211B;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#141A1F; --surface:#1D252C; --surface2:#242E36; --ink:#E5EAED; --muted:#9AA7B1;
+  --line:#34414B; --live:#3BD681; --amber:#E8B04A; --red:#F07A66; --panel:#0F1418; --onpanel:#E5EAED;
+  --c1:#8DB8F0; --c1bg:#1D3150; --c2:#E8B04A; --c2bg:#3A2E14; --c3:#5FD39A; --c3bg:#163626; --redbg:#4A211B;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px calc(48px + env(safe-area-inset-bottom,0px))}
+h2{font-size:21px;margin:24px 0 4px;font-weight:700}
+p{margin:6px 0}
+.muted{color:var(--muted)}
+.intro{margin-top:18px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:15px;font-weight:600;min-height:40px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--c1);border-color:var(--c1);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0F1418}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .btn.primary{color:#0F1418} }
+.btn:disabled{opacity:.5;cursor:default}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=url],input[type=number],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{resize:vertical}
+.row{display:flex;gap:8px;align-items:center}
+.row > input{flex:1;min-width:0}
+.slider{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-top:12px}
+.slider label{font-size:15px;font-weight:600}
+.slider output{font-family:var(--mono);font-size:14px;text-align:right}
+.slider input{grid-column:1 / -1;width:100%;accent-color:var(--c1);min-height:28px}
+.slider small{grid-column:1 / -1;color:var(--muted);font-size:14px}
+.check{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:15px}
+.check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--c1);flex:none}
+.note{border-radius:8px;padding:10px 12px;margin:10px 0;font-size:15px}
+.note.warn{background:var(--c2bg);border-left:4px solid var(--c2)}
+.note p{margin:4px 0}
+details.help{border:1.5px solid var(--line);border-radius:8px;margin:8px 0;background:var(--surface)}
+details.help summary{padding:10px 12px;font-weight:600;cursor:pointer}
+details.help > div{padding:0 12px 12px}
+details.help ul,details.help ol{padding-left:20px;margin:6px 0}
+details.help li{margin:4px 0}
+code,pre{font-family:var(--mono);font-size:13px}
+code{background:var(--surface2);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+
+header.top{background:var(--panel);color:var(--onpanel);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.top .inner{max-width:760px;margin:0 auto;padding:12px 16px 12px}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.01em}
+.brand h1 a{color:inherit;text-decoration:none;display:inline-flex;align-items:baseline;gap:5px;padding:4px 0}
+.brand h1 a::before{content:"\2039";opacity:.6;font-weight:600}
+.brand h1 a:hover{text-decoration:underline;text-underline-offset:3px}
+.brand span{font-size:14px;opacity:.75}
+.brand .ver{margin-left:auto;font-family:var(--mono);font-size:12px;opacity:.6}
+.themebtn{display:inline-flex;align-items:center;gap:5px;margin-left:10px;align-self:center;background:transparent;border:1.5px solid rgba(255,255,255,.28);color:var(--onpanel);border-radius:6px;padding:3px 8px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2}
+.themebtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media (max-width:420px){ .brand > span:not(.ver){order:5;flex-basis:100%} }
+@media (max-width:340px){ .brand{flex-wrap:nowrap} .brand h1{white-space:nowrap} .brand > span:not(.ver){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{background:var(--surface2);border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;min-height:34px}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--c1bg);border-color:var(--c1);color:var(--c1)}
+.prompt{background:var(--panel);color:var(--onpanel);border-radius:10px;padding:12px 14px;font-size:19px;margin:10px 0 4px}
+.prompt .blank{display:inline-block;min-width:3.5em;border-bottom:2.5px solid var(--live);color:var(--live);font-weight:700;text-align:center}
+.prompt .blank.flash{animation:flash .6s}
+@keyframes flash{0%{background:rgba(59,214,129,.4)}100%{background:transparent}}
+.chart{margin:10px 0 4px}
+.bar{display:grid;grid-template-columns:7.2em 1fr 3.6em;gap:8px;align-items:center;margin:3px 0;font-size:15px}
+.bar .lab{font-family:var(--mono);font-size:14px;white-space:pre;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.bar .track{position:relative;height:22px;background:var(--surface2);border-radius:5px;overflow:hidden}
+.bar .orig{position:absolute;left:0;top:0;bottom:0;background:var(--line);opacity:.8}
+.bar .now{position:absolute;left:0;top:5px;bottom:5px;background:var(--c1);border-radius:0 3px 3px 0;transition:width .25s}
+.bar .hits{position:absolute;right:6px;top:2px;font-family:var(--mono);font-size:12px;color:var(--ink)}
+.bar .pct{font-family:var(--mono);font-size:13px;text-align:right}
+.bar.cut .lab,.bar.cut .pct{color:var(--muted);text-decoration:line-through}
+.bar.cut .why{font-size:11px;color:var(--red);font-family:var(--sans);font-weight:600;position:absolute;left:6px;top:2px}
+.bar.pick .lab{color:var(--live);font-weight:700}
+.bar.pick .track{outline:2px solid var(--live)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin:4px 0 8px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:0}
+.summary{font-size:16px;background:var(--c1bg);border-left:4px solid var(--c1);border-radius:8px;padding:8px 12px;margin:8px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.seed{display:flex;gap:8px;align-items:center;font-size:15px;margin-top:8px;flex-wrap:wrap}
+.seed input[type=number]{width:7em}
+.seed .check{margin:0}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.slider.off output{color:var(--muted)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;margin-top:6px}
+.seg button{background:var(--surface2);border:none;padding:6px 12px;font-size:14px;font-weight:600;color:var(--ink);min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--c1);color:#fff}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0F1418}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .seg button[aria-pressed="true"]{color:#0F1418} }
+.out{font-size:17px;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:3em;margin-top:6px}
+.out .w{color:var(--live);font-weight:700}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="inner">
+    <div class="brand"><h1><a href="../">LLM Lab</a></h1><span>Sampling: how a model picks the next token</span><span class="ver">v1.0</span><button class="themebtn" id="themeBtn" type="button"></button></div>
+  </div>
+</header>
+<main class="wrap">
+  <p class="intro">For every token it writes, a model scores <i>every</i> token in its vocabulary, and those scores become probabilities. Then the <b>sampler</b> picks one. The settings below decide how much of a gamble that pick is.</p>
+
+  <h2>1. Pick a sentence to finish</h2>
+  <div class="chips" id="scen"></div>
+  <div class="prompt" id="prompt"></div>
+  <p class="muted" style="font-size:14px;margin-top:2px">Example probabilities, made up to look like a real model’s top 12 choices. A real model has 128,000+ tokens, almost all with tiny chances. Turn on “Get token probabilities” in Chat to see real ones.</p>
+
+  <h2>2. The model’s choices</h2>
+  <div class="legend"><span><i style="background:var(--line)"></i>chance from the model</span><span><i style="background:var(--c1)"></i>chance after your settings</span><span><i style="background:var(--red)"></i>cut: can’t be picked</span></div>
+  <div class="chart" id="chart"></div>
+  <div class="summary" id="summary"></div>
+  <div class="btns">
+    <button class="btn primary" type="button" id="pick1">Pick one</button>
+    <button class="btn" type="button" id="pick100">Pick 100 times</button>
+    <button class="btn" type="button" id="clearHits">Clear counts</button>
+  </div>
+  <div class="seed">
+    <label class="check"><input type="checkbox" id="useSeed"><span>Fixed seed</span></label>
+    <input type="number" id="seed" value="42" min="0" step="1" aria-label="Seed">
+    <span class="muted" style="font-size:14px">The same seed gives the same picks every time.</span>
+  </div>
+
+  <h2>3. Sampler settings</h2>
+  <div class="presets" id="presets"></div>
+  <div class="slider" id="sTemp">
+    <label for="temp">Temperature</label><output id="tempO"></output>
+    <input type="range" id="temp" min="0" max="2" step="0.05">
+    <small>Below 1 makes likely tokens even more likely. Above 1 flattens the chances so unlikely tokens get picked more. 0 always picks the top token.</small>
+  </div>
+  <div class="slider" id="sTopk">
+    <label for="topk">Top-k</label><output id="topkO"></output>
+    <input type="range" id="topk" min="0" max="40" step="1">
+    <small>Keep only the k most likely tokens. 0 turns it off.</small>
+  </div>
+  <div class="slider" id="sTopp">
+    <label for="topp">Top-p</label><output id="toppO"></output>
+    <input type="range" id="topp" min="0.05" max="1" step="0.05">
+    <small>Keep the most likely tokens until their chances add up to p. 1 turns it off.</small>
+  </div>
+  <div class="slider" id="sMinp">
+    <label for="minp">Min-p</label><output id="minpO"></output>
+    <input type="range" id="minp" min="0" max="0.5" step="0.01">
+    <small>Cut any token whose chance is less than this fraction of the top token’s chance. 0 turns it off.</small>
+  </div>
+  <label class="f" style="margin-top:14px">Order the server applies them in</label>
+  <div class="seg" role="group" aria-label="Sampler order"><button type="button" id="ordL">llama.cpp</button><button type="button" id="ordO">Ollama</button></div>
+  <p class="muted" style="font-size:14px;margin-top:4px" id="ordNote"></p>
+
+  <h2>4. Write a whole sentence</h2>
+  <p>Each pick changes what comes next. Watch how one unlikely pick early sends the sentence somewhere else.</p>
+  <div class="out" id="out"></div>
+  <div class="btns">
+    <button class="btn primary" type="button" id="genStep">Next token</button>
+    <button class="btn" type="button" id="genAll">Finish it</button>
+    <button class="btn" type="button" id="genReset">Start over</button>
+  </div>
+
+  <h2>What to notice</h2>
+  <details class="help"><summary>Confident or unsure, the model decides first</summary><div><p>For “2 + 2 =” the model puts almost all its chance on one token, so the settings barely matter. For “Once upon a time” it’s spread out, and the settings change a lot. Try both with a high temperature.</p></div></details>
+  <details class="help"><summary>Temperature 0 is “greedy”</summary><div><p>Always taking the top token gives the same answer every time, which is good for facts, code and settings. But it can get stuck repeating itself, and it’s dull for writing.</p></div></details>
+  <details class="help"><summary>Why cut tokens at all?</summary><div><p>A real model has over 100,000 tokens, each with a tiny chance. Together those tiny chances add up, so without top-k, top-p or min-p, a wild token gets picked now and then and the answer goes off the rails. The cut-offs remove the junk while keeping some variety.</p></div></details>
+  <details class="help"><summary>Where these settings live</summary><div><ul>
+    <li><b>Chat in LLM Lab:</b> temperature and top-p are in Settings.</li>
+    <li><b>llama.cpp:</b> <code>--temp</code>, <code>--top-k</code>, <code>--top-p</code>, <code>--min-p</code> when starting <code>llama-server</code>, or the same names in each request.</li>
+    <li><b>Ollama:</b> <code>temperature</code>, <code>top_k</code>, <code>top_p</code>, <code>min_p</code> in a Modelfile (<code>PARAMETER temperature 0.7</code>) or in each request’s <code>options</code>.</li>
+  </ul></div></details>
+</main>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id) };
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c] }) }
+
+  /* Made-up next-token chances, shaped like a real model's. Each list is sorted most likely first. */
+  var SCEN = [
+    { name:"Motor fault", text:"The motor would not start because the", toks:[
+      [" breaker",.21],[" fuse",.17],[" overload",.14],[" power",.11],[" switch",.08],[" contactor",.06],[" wiring",.05],[" relay",.04],[" operator",.025],[" PLC",.02],[" weather",.006],[" cat",.002] ] },
+    { name:"2 + 2", text:"2 + 2 =", toks:[
+      [" 4",.955],[" four",.018],[" 5",.008],[" 22",.006],["4",.005],[" ?",.003],[" 3",.002],[" fish",.001],[" 2",.001],[" 8",.001],[" x",.0005],[" π",.0002] ] },
+    { name:"Story", text:"Once upon a time, there was a", toks:[
+      [" little",.19],[" young",.11],[" king",.08],[" girl",.07],[" man",.065],[" boy",.06],[" princess",.05],[" small",.045],[" very",.035],[" dragon",.03],[" robot",.015],[" toaster",.004] ] },
+    { name:"Capital city", text:"The capital of France is", toks:[
+      [" Paris",.91],[" a",.022],[" the",.016],[" located",.012],[" known",.009],[" also",.006],[" not",.004],[" Lyon",.003],[" one",.003],[" home",.002],[" called",.002],[" Berlin",.0008] ] }
+  ];
+
+  /* A small made-up tree for step 4: each prefix leads to its own next-token choices. */
+  var TREE = {
+    "": [[" The",.55],[" A",.25],[" My",.12],[" Suddenly",.08]],
+    " The": [[" robot",.35],[" motor",.3],[" cat",.2],[" toaster",.15]],
+    " A": [[" robot",.4],[" motor",.25],[" cat",.25],[" toaster",.1]],
+    " My": [[" robot",.3],[" cat",.45],[" motor",.15],[" toaster",.1]],
+    " Suddenly": [[",",.8],[" the",.2]],
+    "X robot": [[" started",.4],[" stopped",.25],[" danced",.2],[" sang",.15]],
+    "X motor": [[" started",.5],[" stopped",.35],[" sang",.05],[" danced",.1]],
+    "X cat": [[" slept",.45],[" danced",.2],[" sang",.15],[" started",.2]],
+    "X toaster": [[" sang",.35],[" danced",.25],[" started",.25],[" stopped",.15]],
+    "Y": [[" quietly",.35],[" again",.3],[" all",.2],[" for",.15]],
+    "Z all": [[" night",.6],[" day",.4]],
+    "Z for": [[" hours",.7],[" fun",.3]],
+    "END": [[".",.85],["!",.15]]
+  };
+  function treeNext(words){
+    var n = words.length, last = words[n - 1];
+    if(n === 0) return TREE[""];
+    if(n === 1) return TREE[last] || TREE[" The"];
+    if(n === 2 && words[0] === " Suddenly") return TREE[" The"];
+    var nounAt = words[0] === " Suddenly" ? 2 : 1;
+    if(n === nounAt + 1) return TREE["X" + last];
+    if(n === nounAt + 2) return TREE.Y;
+    if(n === nounAt + 3 && TREE["Z" + last]) return TREE["Z" + last];
+    var lastWord = words[n - 1];
+    if(lastWord === "." || lastWord === "!") return null;
+    return TREE.END;
+  }
+
+  var KEY = "ll-sampling";
+  var P = { scen:0, temp:0.8, topk:0, topp:0.95, minp:0.05, order:"llama", seedOn:false, seed:42 };
+  try { Object.assign(P, JSON.parse(localStorage.getItem(KEY) || "{}")) } catch(e){}
+  if(!SCEN[P.scen]) P.scen = 0;
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(P)) } catch(e){} }
+
+  /* ---------- The sampler ----------
+     llama.cpp order: top-k, top-p, min-p on the model's own chances, then temperature.
+     Ollama order: top-k, then temperature, then top-p and min-p on the new chances. */
+  function softmax(arr){ var m = Math.max.apply(null, arr.map(function(x){ return x.logit })); var s = 0;
+    arr.forEach(function(x){ x.p = Math.exp(x.logit - m); s += x.p }); arr.forEach(function(x){ x.p /= s }); return arr; }
+  function applySampler(list, cfg){
+    var all = list.map(function(t, i){ return { i:i, tok:t[0], p0:t[1], logit:Math.log(t[1]), cut:null } });
+    var tot = all.reduce(function(s, x){ return s + x.p0 }, 0);
+    all.forEach(function(x){ x.p0 /= tot; x.logit = Math.log(x.p0); });
+    var live = all.slice();
+    function keep(fn, why){ live.forEach(function(x, k){ if(!fn(x, k)) x.cut = why }); live = live.filter(function(x){ return !x.cut }); }
+    function topk(){ if(cfg.topk > 0) keep(function(x, k){ return k < cfg.topk }, "top-k") }
+    function topp(){ if(cfg.topp < 1){ softmax(live); var c = 0; keep(function(x){ var ok = c < cfg.topp - 1e-9; c += x.p; return ok }, "top-p") } }
+    function minp(){ if(cfg.minp > 0){ softmax(live); var mx = live[0].p; keep(function(x){ return x.p >= cfg.minp * mx - 1e-12 }, "min-p") } }
+    function temp(){ if(cfg.temp > 0) live.forEach(function(x){ x.logit = Math.log(x.p0) / cfg.temp }) }
+    live.sort(function(a, b){ return b.p0 - a.p0 });
+    if(cfg.temp === 0){
+      /* greedy: only the top token can be picked */
+      keep(function(x, k){ return k === 0 }, "greedy");
+    } else if(cfg.order === "ollama"){
+      topk(); temp(); topp(); minp();
+    } else {
+      topk(); topp(); minp(); temp();
+    }
+    softmax(live);
+    all.forEach(function(x){ if(x.cut) x.p = 0 });
+    return all;
+  }
+
+  /* Small seeded random number generator (mulberry32) so a fixed seed repeats */
+  var rngState = 0;
+  function reseed(){ rngState = (P.seedOn ? +P.seed : (Math.random() * 4294967296)) >>> 0; }
+  function rand(){ rngState |= 0; rngState = rngState + 0x6D2B79F5 | 0; var t = Math.imul(rngState ^ rngState >>> 15, 1 | rngState);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  function draw(res){ var r = rand(), c = 0; for(var k = 0; k < res.length; k++){ c += res[k].p; if(r < c && res[k].p > 0) return res[k].i; }
+    for(k = res.length - 1; k >= 0; k--) if(res[k].p > 0) return res[k].i; return 0; }
+
+  /* ---------- Section 1 & 2 ---------- */
+  var hits = [], picked = -1, res = [];
+  SCEN.forEach(function(s, i){
+    var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = s.name;
+    b.onclick = function(){ P.scen = i; save(); hits = []; picked = -1; reseed(); refresh(); };
+    $("scen").appendChild(b);
+  });
+  function cfg(){ return { temp:+P.temp, topk:+P.topk, topp:+P.topp, minp:+P.minp, order:P.order } }
+  function pct(p){ return p <= 0 ? "0%" : p >= .9995 ? "100%" : p >= .1 ? (p * 100).toFixed(0) + "%" : p >= .001 ? (p * 100).toFixed(1) + "%" : "<0.1%" }
+  function vis(t){ return t.replace(/ /g, "·") }
+
+  function refresh(){
+    var s = SCEN[P.scen];
+    Array.prototype.forEach.call($("scen").children, function(b, i){ b.setAttribute("aria-pressed", i === P.scen ? "true" : "false") });
+    $("prompt").innerHTML = esc(s.text) + ' <span class="blank" id="blank">' + (picked >= 0 ? esc(s.toks[picked][0].trim()) : "?") + '</span>';
+    res = applySampler(s.toks, cfg());
+    var total = hits.reduce(function(a, b){ return a + (b || 0) }, 0);
+    var mx = res.reduce(function(m, x){ return Math.max(m, x.p0, x.p) }, 0) || 1;
+    $("chart").innerHTML = res.map(function(x){
+      var w0 = Math.max(.4, x.p0 / mx * 100), w = x.p / mx * 100, h = hits[x.i];
+      return '<div class="bar' + (x.cut ? " cut" : "") + (x.i === picked ? " pick" : "") + '"><span class="lab" title="' + esc(x.tok) + '">' + esc(vis(x.tok)) + '</span>' +
+        '<span class="track"><span class="orig" style="width:' + w0 + '%"></span><span class="now" style="width:' + w + '%"></span>' +
+        (x.cut ? '<span class="why">' + x.cut + '</span>' : '') + (h ? '<span class="hits">×' + h + '</span>' : '') + '</span>' +
+        '<span class="pct">' + pct(x.p) + '</span></div>';
+    }).join("");
+    var alive = res.filter(function(x){ return !x.cut }), top = alive.slice().sort(function(a, b){ return b.p - a.p })[0];
+    var txt = alive.length === 1 ? "Only <b>" + esc(vis(top.tok)) + "</b> can be picked, so every pick is the same."
+      : "<b>" + alive.length + "</b> of " + res.length + " tokens can be picked. The top one, <b>" + esc(vis(top.tok)) + "</b>, has a " + pct(top.p) + " chance (the model gave it " + pct(top.p0) + ").";
+    if(total) txt += " Picked " + total + " time" + (total > 1 ? "s" : "") + " so far: the ×counts show how often each came up.";
+    $("summary").innerHTML = txt;
+    showSettings();
+  }
+  $("pick1").onclick = function(){
+    if(!P.seedOn || !hits.length) reseed();
+    picked = draw(res); hits[picked] = (hits[picked] || 0) + 1; refresh();
+    var b = $("blank"); b.classList.remove("flash"); void b.offsetWidth; b.classList.add("flash");
+  };
+  $("pick100").onclick = function(){
+    reseed();
+    for(var k = 0; k < 100; k++){ var i = draw(res); hits[i] = (hits[i] || 0) + 1; picked = i; }
+    refresh();
+  };
+  $("clearHits").onclick = function(){ hits = []; picked = -1; reseed(); refresh(); };
+
+  /* ---------- Section 3 ---------- */
+  var PRESETS = [
+    ["Greedy", { temp:0, topk:0, topp:1, minp:0 }],
+    ["llama.cpp defaults", { temp:0.8, topk:40, topp:0.95, minp:0.05, order:"llama" }],
+    ["Ollama defaults", { temp:0.8, topk:40, topp:0.9, minp:0, order:"ollama" }],
+    ["Focused", { temp:0.3, topk:0, topp:0.9, minp:0 }],
+    ["Wild", { temp:1.6, topk:0, topp:1, minp:0 }]
+  ];
+  PRESETS.forEach(function(pr){
+    var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = pr[0];
+    b.onclick = function(){ Object.assign(P, pr[1]); save(); hits = []; picked = -1; reseed(); syncInputs(); refresh(); };
+    $("presets").appendChild(b);
+  });
+  function syncInputs(){ $("temp").value = P.temp; $("topk").value = P.topk; $("topp").value = P.topp; $("minp").value = P.minp;
+    $("useSeed").checked = P.seedOn; $("seed").value = P.seed; }
+  function showSettings(){
+    $("tempO").textContent = (+P.temp).toFixed(2) + (+P.temp === 0 ? " (greedy)" : "");
+    $("topkO").textContent = +P.topk === 0 ? "off" : P.topk + (+P.topk >= SCEN[P.scen].toks.length ? " (keeps all " + SCEN[P.scen].toks.length + " here)" : "");
+    $("toppO").textContent = +P.topp >= 1 ? "off" : (+P.topp).toFixed(2);
+    $("minpO").textContent = +P.minp === 0 ? "off" : (+P.minp).toFixed(2);
+    $("sTopk").classList.toggle("off", +P.topk === 0); $("sTopp").classList.toggle("off", +P.topp >= 1); $("sMinp").classList.toggle("off", +P.minp === 0);
+    $("ordL").setAttribute("aria-pressed", P.order !== "ollama" ? "true" : "false");
+    $("ordO").setAttribute("aria-pressed", P.order === "ollama" ? "true" : "false");
+    $("ordNote").textContent = P.order === "ollama"
+      ? "Ollama: top-k, then temperature, then top-p and min-p on the new chances. A high temperature lets top-p keep more tokens."
+      : "llama.cpp: top-k, top-p and min-p cut on the model’s own chances, then temperature reshapes what’s left. Temperature can’t bring back a cut token.";
+  }
+  [["temp","temp"],["topk","topk"],["topp","topp"],["minp","minp"]].forEach(function(p){
+    $(p[0]).addEventListener("input", function(){ P[p[1]] = +this.value; save(); hits = []; picked = -1; refresh(); });
+  });
+  $("ordL").onclick = function(){ P.order = "llama"; save(); hits = []; refresh(); };
+  $("ordO").onclick = function(){ P.order = "ollama"; save(); hits = []; refresh(); };
+  $("useSeed").addEventListener("change", function(){ P.seedOn = this.checked; save(); reseed(); });
+  $("seed").addEventListener("input", function(){ P.seed = Math.max(0, Math.floor(+this.value || 0)); save(); reseed(); });
+
+  /* ---------- Section 4 ---------- */
+  var words = [], wordP = [];
+  function showOut(){
+    $("out").innerHTML = words.length ? words.map(function(w, k){ return '<span class="w" title="' + pct(wordP[k]) + ' chance">' + esc(w) + '</span>' }).join("").replace(/^\s+/, "") +
+      (treeNext(words) ? "" : ' <span class="muted" style="font-size:14px">(done)</span>') : '<span class="muted">Tap “Next token”.</span>';
+    $("genStep").disabled = $("genAll").disabled = !treeNext(words);
+  }
+  function step(){
+    var opts = treeNext(words); if(!opts) return;
+    var r = applySampler(opts, cfg()), i = draw(r);
+    words.push(opts[i][0]); wordP.push(r.filter(function(x){ return x.i === i })[0].p);
+  }
+  $("genStep").onclick = function(){ if(!words.length) reseed(); step(); showOut(); };
+  $("genAll").onclick = function(){ if(!words.length) reseed(); var g = 0; while(treeNext(words) && g++ < 20) step(); showOut(); };
+  $("genReset").onclick = function(){ words = []; wordP = []; showOut(); };
+
+  reseed(); syncInputs(); refresh(); showOut();
+})();
+</script>
+<script>
+/* Theme button: cycles Auto (follow the device), Light and Dark; the choice is shared by every LLM Lab page */
+(function(){
+  var b=document.getElementById("themeBtn"); if(!b) return;
+  var ICON={auto:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>',
+    light:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    dark:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'};
+  var NAME={auto:"Auto",light:"Light",dark:"Dark"}, NEXT={auto:"light",light:"dark",dark:"auto"};
+  function get(){ try{ var t=localStorage.getItem("ll-theme"); return t==="light"||t==="dark"?t:"auto" }catch(e){ return "auto" } }
+  function apply(t){
+    if(t==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",t);
+    b.innerHTML=ICON[t]+"<span>"+NAME[t]+"</span>";
+    b.setAttribute("aria-label","Color theme: "+NAME[t]+". Change to "+NAME[NEXT[t]]);
+    b.title="Color theme: "+NAME[t]+(t==="auto"?" (follows this device)":"");
+  }
+  b.addEventListener("click",function(){ var t=NEXT[get()]; try{ if(t==="auto") localStorage.removeItem("ll-theme"); else localStorage.setItem("ll-theme",t) }catch(e){} apply(t); });
+  apply(get());
+})();
+</script>
+</body>
+</html>
