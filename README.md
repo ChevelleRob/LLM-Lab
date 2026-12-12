@@ -18,6 +18,7 @@ being developed and will be added soon.
 | Context window | [`context/`](context/) | What happens when a conversation outgrows the context: a scripted technician’s chat in a tiny context, with error, sliding window, cut-from-start and summary strategies, and real context sizes. Works offline |
 | Prompting | [`prompting/`](prompting/) | Six side-by-side prompt comparisons (specific, role, few-shot, JSON, step by step, facts) with example replies and automatic checks; run them on a llama.cpp or Ollama server |
 | RAG | [`rag/`](rag/) | Retrieval-augmented generation step by step on a made-up maintenance binder (or your own documents): chunking, keyword (BM25) and meaning (embeddings) search, the grounded prompt with citations, and answers with and without the documents from a llama.cpp or Ollama server |
+| Tools & agents | [`agents/`](agents/) | An agent troubleshooting a simulated Line 2 conveyor with five tools (alarms, PLC tag reads, manual search, work orders, and a guarded tag write that asks for approval), step by step; scripted examples anywhere, or a real model through tool calling on a llama.cpp or Ollama server |
 | Chat | [`chat/`](chat/) | Chat from a phone with a model served by llama.cpp or Ollama on a PC or Jetson on the same network. Shows tokens per second, time to first token, context used, token probabilities with the top alternatives, thinking from reasoning models, the raw JSON request and response, and setup steps for each kind of server |
 
 ## The book

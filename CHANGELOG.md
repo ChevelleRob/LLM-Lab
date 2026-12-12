@@ -5,6 +5,7 @@ Each tool has its own version number, shown in its header bar.
 
 ## Home page (`index.html`)
 
+- **v1.8** Added the Tools & agents card; book card: v1.4
 - **v1.7** Added the RAG card; book card: v1.3
 - **v1.6** Added the Prompting card; book card: v1.2
 - **v1.5** Added the Context window card; book card: v1.1
@@ -38,6 +39,7 @@ Each tool has its own version number, shown in its header bar.
 
 ## Book (`book/`)
 
+- **v1.4** New chapter 9, Tools & agents; chapter 1 lists the new tool; Glossary adds agent loop, Hermes Agent, human in the loop, MCP, step limit, tool, tool call and tool result; PDFs rebuilt
 - **v1.3** New chapter 8, RAG; chapter 1 lists the new tool; Glossary adds BM25, chunk, citation, cosine similarity, embedding, embedding model, fine-tuning, hybrid search, keyword search, overlap, vector and vector database, and a RAG meaning for top-k; PDFs rebuilt
 - **v1.2** New chapter 7, Prompting; chapter 1 lists the new tool; Glossary adds chain of thought, few-shot, zero-shot, grounding, JSON, prompting, reasoning model and structured output; PDFs rebuilt
 - **v1.1** New chapter 6, Context window; chapter 1 lists the new tool; Glossary adds hallucination, RAG, sliding window and summary; PDFs rebuilt
@@ -54,3 +56,7 @@ Each tool has its own version number, shown in its header bar.
 ## RAG (`rag/`)
 
 - **v1.0** First version: a made-up Line 2 maintenance binder of nine short documents (add your own by pasting or loading .txt files). Cut it into chunks with adjustable size and overlap, search with BM25 keywords (matched words highlighted) or by meaning with an embedding model on a llama.cpp or Ollama server, choose how many chunks to use, and see the prompt it builds with numbered sources and its size against the whole binder. Ask a chat model with and without the documents; answers are checked for citations or “I can’t find that”
+
+## Tools & agents (`agents/`)
+
+- **v1.0** First version: a simulated Line 2 infeed conveyor (tags and alarms) in five situations: infeed stopped on a drive fault, won’t restart, check the motor current, change the speed, and a request with no tool for it. Five tools (get_alarms, read_tag, search_manual, create_work_order, write_tag) that can be turned off, with their JSON definitions shown; write_tag only allows two tags and checks ranges. Scripted example runs work anywhere, with real tool results; connect a llama.cpp or Ollama server to run a real model through tool calling, with tokens per step, thinking, the raw request, and calls sent as plain text recognized. Changes wait for Allow or Deny; a step limit stops runaway agents; answers are flagged when they claim a work order that wasn’t created

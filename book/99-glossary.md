@@ -1,6 +1,8 @@
 # Glossary
 
-**Agent**: a program where an LLM decides on steps and uses tools (search, a calculator, a PLC tag read) to reach a goal, instead of only answering.
+**Agent**: a program where an LLM decides on steps and uses tools (search, a calculator, a PLC tag read) to reach a goal, instead of only answering. See Chapter 9.
+
+**Agent loop**: send the conversation and tools to the model, run any tool calls it makes, add the results, and repeat until it answers.
 
 **API**: the set of requests a server understands. Ollama and llama.cpp both speak the **OpenAI-compatible API**, mainly `/v1/chat/completions`.
 
@@ -40,7 +42,11 @@
 
 **Hallucination**: a confident answer that is made up. Running out of context, or asking about things the model never learned, are common causes.
 
+**Hermes Agent**: an open-source agent program from Nous Research that can use a local llama.cpp or Ollama server.
+
 **Hugging Face**: the main website for sharing models (`huggingface.co`).
+
+**Human in the loop (approval)**: a person must allow an agent’s action, such as changing a setpoint, before the program runs it.
 
 **Hybrid search**: using keyword search and meaning search together and combining the results.
 
@@ -57,6 +63,8 @@
 **llama.cpp**: an open-source program that runs GGUF models on CPUs and GPUs, with a server (`llama-server`).
 
 **LLM (large language model)**: a model trained on huge amounts of text to predict the next token.
+
+**MCP (Model Context Protocol)**: a standard way to package tools as a small server that any agent program speaking MCP can use.
 
 **Min-p**: a sampler setting that cuts tokens whose chance is below a fraction of the top token's chance.
 
@@ -86,6 +94,8 @@
 
 **Special token**: a token that marks structure, like the start of a message or the end of an answer, instead of text.
 
+**Step limit**: the most model calls an agent may make on one job, so a confused agent can’t loop forever.
+
 **Streaming**: sending the reply a few tokens at a time as it's written.
 
 **Structured output**: making the model answer in a fixed format such as JSON. Servers can force it with `response_format`.
@@ -101,6 +111,12 @@
 **Tokenizer**: the part that cuts text into tokens and back.
 
 **Tokens per second (tok/s)**: how fast a model writes.
+
+**Tool**: a function in your program that a model may ask to run, described to it by a name, a description and a JSON schema for its arguments.
+
+**Tool call (function call)**: a model’s request to run a tool, as JSON with the tool’s name and arguments. The program, not the model, runs it.
+
+**Tool result**: what the program sends back to the model after running a tool, as a message with the role `tool`.
 
 **Top-k**: a sampler setting that keeps only the k most likely tokens. In RAG, the k best-scoring chunks that go into the prompt.
 

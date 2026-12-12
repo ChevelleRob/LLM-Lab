@@ -72,6 +72,14 @@ Each item says where it appears: tool → tab or page.
 - [ ] **Embedding sizes** of 384 to 1,024 numbers, and embedding models under 1 GB (nomic-embed-text is 768 numbers, about 270 MB). *Book ch. 8*
 - [ ] **Meaning search finds the lockout sheet** for the VFD question with a real embedding model, and an 8B model answers the binder questions with citations and says “I can’t find that” for the fuse question. *RAG → step 3 and 5; Book ch. 8 → Try it*
 
+## Tools & agents
+
+- [ ] **llama-server needs `--jinja`** to return `tool_calls` (or whether newer builds turn it on by default), and returns them for Llama 3.1+ and Qwen3 GGUFs. *Tools & agents → server note; Book ch. 9*
+- [ ] **Ollama’s `/v1/chat/completions` accepts `tools`** and returns `tool_calls` with `arguments` as a JSON string, and accepts `role: "tool"` messages with `tool_call_id` for models tagged with tool support. *Tools & agents → live mode*
+- [ ] **Qwen3 and Llama 3.x tool calls as plain text** look like `<tool_call>{...}</tool_call>` (Qwen, Hermes format) or a bare JSON object with `name` and `parameters` (Llama), when the server doesn’t parse them. *Tools & agents → text-call fallback*
+- [ ] **An 8B model** follows the examples’ steps roughly, honors denied approvals and range errors, and refuses to start the conveyor. *Tools & agents → all situations; Book ch. 9 → Try it*
+- [ ] **Hermes Agent** (Nous Research): open source, runs on your own hardware, and works with a local llama.cpp or Ollama server through the OpenAI-compatible API; whether it supports MCP. *Book ch. 9 → MCP and agent programs*
+
 ## Confirmed
 
 (none yet)
