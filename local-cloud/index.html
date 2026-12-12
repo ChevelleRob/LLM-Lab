@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* Theme chosen with the header button (Auto / Light / Dark), shared by every LLM Lab page */try{var t=localStorage.getItem("ll-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>LLM Lab: Local vs. cloud</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LLM Lab">
+<meta property="og:title" content="LLM Lab: Local vs. cloud">
+<meta property="og:description" content="Compare running a model on your own PC or Jetson with paying a cloud service per token: cost per month, speed, capacity, privacy, and where the break-even point is.">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#E2E4DF; --surface:#F3F4F1; --surface2:#E9EBE6; --ink:#1D272F; --muted:#56626C;
+  --line:#BCC1BA; --live:#178F4C; --amber:#B97C00; --red:#C13D2B; --panel:#2A3640; --onpanel:#EEF1F2;
+  --c1:#1F5FA8; --c1bg:#DCE7F5; --c2:#9A6400; --c2bg:#F6E7C8; --c3:#177A45; --c3bg:#D6EEDF; --redbg:#F6DAD5;
+  --sans:"Barlow", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#141A1F; --surface:#1D252C; --surface2:#242E36; --ink:#E5EAED; --muted:#9AA7B1;
+    --line:#34414B; --live:#3BD681; --amber:#E8B04A; --red:#F07A66; --panel:#0F1418; --onpanel:#E5EAED;
+    --c1:#8DB8F0; --c1bg:#1D3150; --c2:#E8B04A; --c2bg:#3A2E14; --c3:#5FD39A; --c3bg:#163626; --redbg:#4A211B;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#141A1F; --surface:#1D252C; --surface2:#242E36; --ink:#E5EAED; --muted:#9AA7B1;
+  --line:#34414B; --live:#3BD681; --amber:#E8B04A; --red:#F07A66; --panel:#0F1418; --onpanel:#E5EAED;
+  --c1:#8DB8F0; --c1bg:#1D3150; --c2:#E8B04A; --c2bg:#3A2E14; --c3:#5FD39A; --c3bg:#163626; --redbg:#4A211B;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px calc(48px + env(safe-area-inset-bottom,0px))}
+h2{font-size:21px;margin:24px 0 4px;font-weight:700}
+p{margin:6px 0}
+.muted{color:var(--muted)}
+.intro{margin-top:18px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:15px;font-weight:600;min-height:40px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--c1);border-color:var(--c1);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0F1418}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .btn.primary{color:#0F1418} }
+.btn:disabled{opacity:.5;cursor:default}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=url],input[type=number],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{resize:vertical}
+.row{display:flex;gap:8px;align-items:center}
+.row > input{flex:1;min-width:0}
+.slider{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-top:12px}
+.slider label{font-size:15px;font-weight:600}
+.slider output{font-family:var(--mono);font-size:14px;text-align:right}
+.slider input{grid-column:1 / -1;width:100%;accent-color:var(--c1);min-height:28px}
+.slider small{grid-column:1 / -1;color:var(--muted);font-size:14px}
+.check{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:15px}
+.check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--c1);flex:none}
+.note{border-radius:8px;padding:10px 12px;margin:10px 0;font-size:15px}
+.note.warn{background:var(--c2bg);border-left:4px solid var(--c2)}
+.note p{margin:4px 0}
+details.help{border:1.5px solid var(--line);border-radius:8px;margin:8px 0;background:var(--surface)}
+details.help summary{padding:10px 12px;font-weight:600;cursor:pointer}
+details.help > div{padding:0 12px 12px}
+details.help ul,details.help ol{padding-left:20px;margin:6px 0}
+details.help li{margin:4px 0}
+code,pre{font-family:var(--mono);font-size:13px}
+code{background:var(--surface2);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+
+header.top{background:var(--panel);color:var(--onpanel);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.top .inner{max-width:760px;margin:0 auto;padding:12px 16px 12px}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.01em}
+.brand h1 a{color:inherit;text-decoration:none;display:inline-flex;align-items:baseline;gap:5px;padding:4px 0}
+.brand h1 a::before{content:"\2039";opacity:.6;font-weight:600}
+.brand h1 a:hover{text-decoration:underline;text-underline-offset:3px}
+.brand span{font-size:14px;opacity:.75}
+.brand .ver{margin-left:auto;font-family:var(--mono);font-size:12px;opacity:.6}
+.themebtn{display:inline-flex;align-items:center;gap:5px;margin-left:10px;align-self:center;background:transparent;border:1.5px solid rgba(255,255,255,.28);color:var(--onpanel);border-radius:6px;padding:3px 8px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2}
+.themebtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media (max-width:420px){ .brand > span:not(.ver){order:5;flex-basis:100%} }
+@media (max-width:340px){ .brand{flex-wrap:nowrap} .brand h1{white-space:nowrap} .brand > span:not(.ver){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{background:var(--surface2);border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;min-height:36px;text-align:left}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--c1bg);border-color:var(--c1);color:var(--c1)}
+.srvbox{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;margin:12px 0}
+.srvbox summary{padding:10px 12px;font-weight:600;cursor:pointer;display:flex;gap:8px;align-items:center}
+.srvbox summary .dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+.srvbox summary .dot.ok{background:var(--live);box-shadow:0 0 6px var(--live)}
+.srvbox > div{padding:0 12px 12px}
+.srvstat{font-size:14px;color:var(--muted);margin-top:4px}
+.srvstat.ok{color:var(--live)} .srvstat.bad{color:var(--red)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
+.grid2 label.f{margin-top:8px}
+.panel{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:8px 12px 12px;margin-top:8px}
+.panel h3{margin:4px 0 0;font-size:17px;display:flex;align-items:center;gap:8px}
+.panel h3 .sw{width:22px;height:0;border-top:3px solid var(--c1);flex:none}
+.panel h3 .sw.cl{border-top:3px dashed var(--c2)}
+.facts{font-size:14.5px;margin-top:8px;display:grid;gap:3px}
+.facts div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:2px 0}
+.facts b{font-family:var(--mono);font-size:14px;white-space:nowrap}
+.facts .bad b{color:var(--red)}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.big > div{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.big small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.big b{display:block;font-family:var(--mono);font-size:26px;line-height:1.2}
+.big span{font-size:13.5px;color:var(--muted)}
+.big .win{border-color:var(--c3)}
+.big .win small::after{content:" · cheaper";color:var(--c3)}
+.chartbox{position:relative;margin-top:10px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:8px 6px 4px}
+.chartbox svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.chartbox text{font-family:var(--sans);font-size:12px;fill:var(--muted)}
+.chartbox text.lab{font-weight:700;fill:var(--ink);font-size:12.5px}
+.tip{position:absolute;pointer-events:none;background:var(--panel);color:var(--onpanel);font-size:13px;border-radius:8px;padding:6px 8px;white-space:nowrap;display:none;z-index:2}
+.tip b{font-family:var(--mono)}
+.verdict{border-radius:12px;padding:10px 12px;margin-top:10px;background:var(--c1bg);border-left:4px solid var(--c1)}
+.verdict b.v{font-size:19px}
+.verdict ul{margin:6px 0 0;padding-left:20px;font-size:15px}
+.leak{background:var(--surface2);border-radius:8px;padding:8px 10px;font-family:var(--mono);font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}
+.leak mark{background:var(--redbg);color:var(--red);border-radius:3px;padding:0 2px}
+.tblwrap{overflow-x:auto;margin-top:8px;border:1.5px solid var(--line);border-radius:10px}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+table.t th,table.t td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t th:first-child,table.t td:first-child{text-align:left}
+table.t th{background:var(--surface2);font-size:13px}
+.note.info{background:var(--c1bg);border-left:4px solid var(--c1)}
+.booklink{display:flex;align-items:center;gap:10px;margin:18px 0 0;padding:12px 14px;background:var(--c1bg);border-radius:10px;color:var(--c1);font-weight:600;text-decoration:none}
+.booklink:hover{text-decoration:underline}
+.booklink svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="inner">
+    <div class="brand"><h1><a href="../">LLM Lab</a></h1><span>Local vs. cloud: where should the model run?</span><span class="ver">v1.0</span><button class="themebtn" id="themeBtn" type="button"></button></div>
+  </div>
+</header>
+<main class="wrap">
+  <p class="intro">You can run a model on your own PC or Jetson, or pay a cloud service for each token. Neither is always cheaper or better. It depends on how much you use it, how good the model has to be, and whether your data may leave the building.</p>
+
+  <h2>1. The job</h2>
+  <div class="chips" id="presets"></div>
+  <div class="grid2">
+    <div><label class="f" for="req">Requests per day</label><input type="number" id="req" min="1" step="1" inputmode="numeric"></div>
+    <div><label class="f" for="days">Working days per month</label><input type="number" id="days" min="1" max="31" step="1" inputmode="numeric"></div>
+    <div><label class="f" for="tin">Tokens in per request</label><input type="number" id="tin" min="1" step="10" inputmode="numeric"></div>
+    <div><label class="f" for="tout">Tokens out per request</label><input type="number" id="tout" min="1" step="10" inputmode="numeric"></div>
+  </div>
+  <p class="muted" style="font-size:14px" id="jobInfo"></p>
+
+  <h2>2. Run it locally</h2>
+  <div class="panel">
+    <h3><span class="sw"></span>Local</h3>
+    <div class="grid2">
+      <div style="grid-column:1 / -1"><label class="f" for="hw">Hardware</label><select id="hw"></select></div>
+      <div style="grid-column:1 / -1"><label class="f" for="lm">Model (Q4_K_M)</label><select id="lm"></select></div>
+      <div><label class="f" for="price">Price, whole machine ($)</label><input type="number" id="price" min="0" step="50" inputmode="numeric"></div>
+      <div><label class="f" for="years">Use it for (years)</label><input type="number" id="years" min="1" max="10" step="1" inputmode="numeric"></div>
+      <div><label class="f" for="kwh">Electricity ($ per kWh)</label><input type="number" id="kwh" min="0" step="0.01" inputmode="decimal"></div>
+      <div><label class="f" for="hours">Hours on per working day</label><input type="number" id="hours" min="1" max="24" step="1" inputmode="numeric"></div>
+      <div><label class="f" for="admin">Upkeep (hours per month)</label><input type="number" id="admin" min="0" step="1" inputmode="numeric"></div>
+      <div><label class="f" for="rate">Upkeep labor ($ per hour)</label><input type="number" id="rate" min="0" step="5" inputmode="numeric"></div>
+    </div>
+    <div class="facts" id="lfacts"></div>
+    <details class="srvbox" id="srvbox" style="margin-bottom:0">
+      <summary><span class="dot" id="dot"></span><span id="srvSum">Measure your own server’s speed (optional)</span></summary>
+      <div>
+        <div id="mixed" class="note warn" hidden><p><b>Measuring only works from a copy of this page hosted on your network.</b> Browsers block the secure website from calling a plain <code>http://</code> address.</p></div>
+        <label class="f" for="url">Server address</label>
+        <div class="row"><input type="url" id="url" placeholder="http://192.168.1.50:11434" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn primary" type="button" id="go">Connect</button></div>
+        <div class="srvstat" id="stat"></div>
+        <label class="f" for="model">Model</label>
+        <select id="model"><option value="">(connect to list the models)</option></select>
+        <div class="row" style="margin-top:10px"><button class="btn" type="button" id="measure">Measure</button><button class="btn" type="button" id="useM" hidden>Use this speed</button><button class="btn" type="button" id="clearM" hidden>Back to the estimate</button></div>
+        <div class="srvstat" id="mstat"></div>
+      </div>
+    </details>
+  </div>
+
+  <h2>3. Or pay a cloud service</h2>
+  <div class="panel">
+    <h3><span class="sw cl"></span>Cloud</h3>
+    <div class="chips" id="tiers"></div>
+    <div class="grid2">
+      <div><label class="f" for="pin">$ per million tokens in</label><input type="number" id="pin" min="0" step="0.05" inputmode="decimal"></div>
+      <div><label class="f" for="pout">$ per million tokens out</label><input type="number" id="pout" min="0" step="0.05" inputmode="decimal"></div>
+    </div>
+    <p class="muted" style="font-size:13.5px">Example prices for each size of model. Prices change often and differ by provider: check the current price list and type it in.</p>
+    <div class="facts" id="cfacts"></div>
+  </div>
+
+  <h2>4. Cost per month</h2>
+  <div class="big" id="big"></div>
+  <div class="chartbox" id="chartbox">
+    <svg id="chart" viewBox="0 0 360 230" role="img" aria-labelledby="chartT"><title id="chartT">Monthly cost against requests per day</title></svg>
+    <div class="tip" id="tip"></div>
+  </div>
+  <p class="muted" style="font-size:14px" id="even"></p>
+  <details class="help"><summary>As a table</summary><div class="tblwrap"><table class="t" id="tbl"></table></div></details>
+
+  <h2>5. Not just cost</h2>
+  <p class="muted" style="margin-top:0">Tick what’s true for your job.</p>
+  <div id="checks"></div>
+  <div class="verdict" id="verdict"></div>
+
+  <h2>What leaves the building</h2>
+  <p class="muted" style="margin-top:0">With a cloud service, the whole prompt goes to someone else’s computer. A RAG or agent prompt from Chapters 8 and 9 might hold:</p>
+  <div class="leak">SYSTEM: You are a maintenance assistant for <mark>Line 2 at the Elm Street plant</mark>…
+Documents:
+[1] <mark>Lockout/tagout: MCC-2 bucket 4, dump valve DV-21</mark>
+[2] Infeed drive: <mark>VX-500 parameters, accel 3 s</mark>
+Tool result: read_tag → <mark>Drive_Fault = F0004, Drive_Temp_C = 81</mark>
+Tool result: create_work_order → <mark>WO-24181, assigned to J. Ramirez</mark>
+USER: Why did the infeed stop?</div>
+  <p class="muted" style="font-size:14px">Made-up example. Site layout, procedures, equipment settings and names are exactly the kind of thing a company policy may say must stay on site. Local models send nothing out.</p>
+
+  <h2>What to notice</h2>
+  <details class="help"><summary>Local is a fixed cost; cloud grows with use</summary><div><p>The machine costs the same whether it answers 10 questions a day or 2,000. The cloud charges for every token. Light use is cheaper in the cloud; steady, heavy use is cheaper at home, until one machine can’t keep up and you need a second.</p></div></details>
+  <details class="help"><summary>Tokens in add up</summary><div><p>RAG and agents send thousands of tokens in for a short answer, and an agent re-sends everything on every step (Chapter 9). Try the agent preset: most of the cloud bill is input.</p></div></details>
+  <details class="help"><summary>It’s not the same model</summary><div><p>A large cloud model is much better at hard reasoning than an 8B model on a 16 GB card. Compare a local model with a cloud model of similar quality, or decide whether the job really needs the big one. Many plant jobs (look-ups, summaries, RAG over manuals) work well with small models.</p></div></details>
+  <details class="help"><summary>Hidden costs on both sides</summary><div><p><b>Local:</b> someone has to install updates, fix it when it breaks, and replace it in a few years. <b>Cloud:</b> prices and models change or get retired, there are rate limits and outages, the internet has to be up, and the data agreement has to be reviewed.</p></div></details>
+  <details class="help"><summary>Busy means waiting</summary><div><p>One local machine answers one request at a time (llama.cpp’s <code>--parallel</code> and Ollama can serve a few at once, sharing the speed). If it’s busy more than about 70 percent of the time, people start waiting in line. Cloud services handle many at once.</p></div></details>
+  <a class="booklink" href="../book/?c=10-local-vs-cloud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1.5 5.5-1.5 8 0v15c-2.5-1.5-5-1.5-8 0z"/><path d="M20 5c-3-1.5-5.5-1.5-8 0v15c2.5-1.5 5-1.5 8 0z"/></svg><span>Read more in the LLM Lab book: the Local vs. cloud chapter, to print or download</span></a>
+</main>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id) };
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c] }) }
+  function money(x){ return x >= 1000 ? "$" + Math.round(x).toLocaleString() : x >= 100 ? "$" + x.toFixed(0) : x >= 1 ? "$" + x.toFixed(2) : x >= 0.01 ? "$" + x.toFixed(2) : "$" + x.toPrecision(2) }
+  function num(x){ return x >= 1e6 ? (x / 1e6).toFixed(x >= 1e7 ? 0 : 1) + " million" : Math.round(x).toLocaleString() }
+
+  /* Hardware. bw: GB/s; mem: usable GB for the model; load/idle: watts for the whole machine; pf: prompt reading is about this many times faster than writing */
+  var HW = [
+    { id:"4060ti", name:"PC + RTX 4060 Ti 16 GB", bw:288, mem:15.4, price:1200, load:250, idle:60, pf:50 },
+    { id:"3090", name:"PC + RTX 3090 24 GB", bw:936, mem:23.4, price:1800, load:450, idle:90, pf:50 },
+    { id:"4090", name:"PC + RTX 4090 24 GB", bw:1008, mem:23.4, price:3200, load:550, idle:90, pf:60 },
+    { id:"xav32", name:"Jetson AGX Xavier 32 GB", bw:137, mem:28, price:1000, load:30, idle:10, pf:20 },
+    { id:"orin64", name:"Jetson AGX Orin 64 GB", bw:205, mem:60, price:2000, load:60, idle:15, pf:25 }
+  ];
+  /* Q4_K_M file sizes, GB; ctx: room for a 8K context and buffers */
+  var LM = [
+    { id:"l8", name:"Llama 3.1 8B", gb:4.9, ctx:1.6 },
+    { id:"q14", name:"Qwen3 14B", gb:9.0, ctx:2.0 },
+    { id:"q32", name:"Qwen3 32B", gb:19.8, ctx:2.6 },
+    { id:"l70", name:"Llama 3.3 70B", gb:42.5, ctx:3.2 }
+  ];
+  var EFF = 0.65, BUSY_MAX = 0.7;
+  var PRESETS = [
+    { id:"class", name:"Class lab chat", req:480, tin:800, tout:300, days:16, note:"24 students, about 20 messages each per class day." },
+    { id:"rag", name:"Maintenance assistant (RAG)", req:400, tin:2500, tout:250, days:22, note:"40 technicians, 10 questions a day each, with 3 manual chunks per question." },
+    { id:"agent", name:"Troubleshooting agent", req:300, tin:3500, tout:120, days:22, note:"50 jobs a day, about 6 model calls each, re-sending the growing conversation." },
+    { id:"batch", name:"Nightly work-order summaries", req:600, tin:1500, tout:200, days:30, note:"Summarize every work order closed that day." }
+  ];
+  var TIERS = [
+    { id:"s", name:"Small cloud model", pin:0.15, pout:0.60 },
+    { id:"m", name:"Mid-size", pin:1.00, pout:4.00 },
+    { id:"l", name:"Large, best quality", pin:3.00, pout:15.00 }
+  ];
+  var CHECKS = [
+    { id:"data", side:"local", w:3, t:"Prompts would include plant data, procedures or people’s names that must stay on site.", why:"Data must stay on site: a local model sends nothing out." },
+    { id:"offline", side:"local", w:3, t:"It must keep working when the internet is down.", why:"Works with the internet down." },
+    { id:"teach", side:"local", w:2, t:"It’s for learning how LLMs work: students should see and change everything.", why:"Students can see the hardware, the settings and every request." },
+    { id:"repeat", side:"local", w:2, t:"You need the same model version for months, for repeatable results.", why:"You choose when the model changes." },
+    { id:"best", side:"cloud", w:3, t:"The job needs the best reasoning available (hard problems, long documents, writing code).", why:"Needs a model bigger than your hardware can run." },
+    { id:"bursty", side:"cloud", w:2, t:"Use is occasional, or comes in big bursts.", why:"Occasional or bursty use: pay only for what you use." },
+    { id:"noadmin", side:"cloud", w:2, t:"Nobody has time to look after a server.", why:"No server to look after." },
+    { id:"many", side:"cloud", w:1, t:"Many people need fast answers at the same time.", why:"Handles many people at once." }
+  ];
+
+  var KEY = "ll-localcloud";
+  var S = { preset:"rag", req:400, tin:2500, tout:250, days:22, hw:"4060ti", lm:"l8", price:1200, years:3, kwh:0.15, hours:10, admin:2, rate:40, tier:"m", pin:1.00, pout:4.00, checks:{}, mtps:null, mpf:null };
+  try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")) } catch(e){}
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)) } catch(e){} }
+  function by(list, id){ return list.filter(function(x){ return x.id === id })[0] || list[0] }
+
+  /* ---------- The model ---------- */
+  function local(req){
+    var h = by(HW, S.hw), m = by(LM, S.lm), r = { h:h, m:m };
+    r.fits = m.gb + m.ctx <= h.mem;
+    r.tps = S.mtps || h.bw * EFF / m.gb;
+    r.pps = S.mpf || r.tps * h.pf;
+    r.secReq = S.tin / r.pps + S.tout / r.tps;
+    var busy = req * r.secReq / 3600, on = S.hours;          /* hours of work per day */
+    r.busyH = busy; r.boxes = Math.max(1, Math.ceil(busy / (on * BUSY_MAX)));
+    var perBox = busy / r.boxes;
+    r.util = perBox / on;
+    var kWhMonth = r.boxes * S.days * (perBox * h.load + Math.max(0, on - perBox) * h.idle) / 1000;
+    r.hwM = r.boxes * S.price / (S.years * 12);
+    r.powerM = kWhMonth * S.kwh;
+    r.adminM = S.admin * S.rate * (r.boxes > 1 ? 1.5 : 1);
+    r.month = r.hwM + r.powerM + r.adminM;
+    return r;
+  }
+  function cloud(req){
+    var inM = S.days * req * S.tin / 1e6, outM = S.days * req * S.tout / 1e6;
+    return { inM:inM, outM:outM, inCost:inM * S.pin, outCost:outM * S.pout, month:inM * S.pin + outM * S.pout };
+  }
+
+  /* ---------- Drawing ---------- */
+  function draw(){
+    var L = local(S.req), C = cloud(S.req), p = by(PRESETS, S.preset);
+    $("jobInfo").textContent = (p.id === S.preset && p.req === S.req && p.tin === S.tin && p.tout === S.tout ? p.note + " " : "") + "That’s " + num(S.req * S.days * (S.tin + S.tout)) + " tokens a month.";
+    var f = [];
+    if(!L.fits) f.push(['bad', "Fits in memory?", "No: " + L.m.gb + " GB model + context > " + L.h.mem + " GB"]);
+    f.push(["", "Writing speed" + (S.mtps ? " (measured)" : " (estimate)"), L.tps.toFixed(L.tps >= 10 ? 0 : 1) + " tokens/s"]);
+    f.push(["", "Reading the prompt" + (S.mpf ? " (measured)" : " (rough)"), Math.round(L.pps).toLocaleString() + " tokens/s"]);
+    f.push(["", "Each answer takes", L.secReq.toFixed(1) + " s"]);
+    f.push([L.boxes > 1 ? "bad" : "", "Busy", Math.round(L.util * 100) + "% of the time it’s on" + (L.boxes > 1 ? ", with " + L.boxes + " machines" : "")]);
+    f.push(["", "Machine, spread over " + S.years + " years", money(L.hwM) + "/month"]);
+    f.push(["", "Electricity", money(L.powerM) + "/month"]);
+    f.push(["", "Upkeep time", money(L.adminM) + "/month"]);
+    $("lfacts").innerHTML = f.map(function(x){ return '<div class="' + x[0] + '"><span>' + esc(x[1]) + '</span><b>' + esc(x[2]) + '</b></div>' }).join("") +
+      (L.boxes > 1 ? '<div class="note warn" style="margin:6px 0 0"><p>One machine can’t keep up: it would be busy ' + Math.round(L.busyH / S.hours * 100) + '% of the day. This counts ' + L.boxes + ' machines; a faster GPU or a smaller model may do it with one.</p></div>' : "") +
+      (!L.fits ? '<div class="note warn" style="margin:6px 0 0"><p>This model doesn’t fit on this hardware. Pick a smaller model or bigger hardware; the costs below assume it would.</p></div>' : "");
+    $("cfacts").innerHTML = [["Tokens in per month", num(C.inM * 1e6) + " = " + money(C.inCost)], ["Tokens out per month", num(C.outM * 1e6) + " = " + money(C.outCost)], ["Per request", money(C.month / (S.req * S.days))]].map(function(x){ return '<div><span>' + x[0] + '</span><b>' + x[1] + '</b></div>' }).join("");
+    var lw = L.month < C.month;
+    $("big").innerHTML = '<div class="' + (lw ? "win" : "") + '"><small>Local</small><b>' + money(L.month) + '</b><span>' + money(L.month / (S.req * S.days)) + ' per request</span></div>' +
+      '<div class="' + (lw ? "" : "win") + '"><small>Cloud</small><b>' + money(C.month) + '</b><span>' + money(C.month / (S.req * S.days)) + ' per request</span></div>';
+    chart(); verdict();
+  }
+
+  var XS = []; for(var e = 1; e <= 5.0001; e += 0.05) XS.push(Math.pow(10, e));
+  function chart(){
+    var W = 360, H = 230, l = 46, r = 14, t = 14, b = 34, svg = $("chart");
+    var pts = XS.map(function(x){ return { x:x, l:local(x).month, c:cloud(x).month } });
+    var all = []; pts.forEach(function(p){ all.push(p.l, p.c) });
+    var y0 = Math.floor(Math.log10(Math.max(0.1, Math.min.apply(null, all)))), y1 = Math.ceil(Math.log10(Math.max.apply(null, all)));
+    if(y1 - y0 < 2) y1 = y0 + 2;
+    var X = function(x){ return l + (Math.log10(x) - 1) / 4 * (W - l - r) }, Y = function(y){ return t + (1 - (Math.log10(Math.max(y, 1e-3)) - y0) / (y1 - y0)) * (H - t - b) };
+    var g = "";
+    for(var k = y0; k <= y1; k++){ var y = Math.pow(10, k); g += '<line x1="' + l + '" x2="' + (W - r) + '" y1="' + Y(y) + '" y2="' + Y(y) + '" stroke="var(--line)" stroke-width="1"/><text x="' + (l - 4) + '" y="' + (Y(y) + 4) + '" text-anchor="end">' + short(y) + '</text>'; }
+    [10, 100, 1000, 10000, 100000].forEach(function(x){ g += '<text x="' + X(x) + '" y="' + (H - b + 16) + '" text-anchor="middle">' + (x >= 1000 ? x / 1000 + "k" : x) + '</text>' });
+    g += '<text x="' + ((l + W - r) / 2) + '" y="' + (H - 4) + '" text-anchor="middle">requests per day (both scales go up by ×10)</text>';
+    var path = function(k){ return pts.map(function(p, i){ return (i ? "L" : "M") + X(p.x).toFixed(1) + " " + Y(p[k]).toFixed(1) }).join(" ") };
+    g += '<path d="' + path("l") + '" fill="none" stroke="var(--c1)" stroke-width="2" stroke-linejoin="round"/>';
+    g += '<path d="' + path("c") + '" fill="none" stroke="var(--c2)" stroke-width="2" stroke-dasharray="6 4"/>';
+    /* direct labels near the left end, where the lines are furthest apart */
+    var p0 = pts[3], yl = Y(p0.l), yc = Y(p0.c), up = yl < yc;
+    g += '<text class="lab" x="' + (X(p0.x)) + '" y="' + (up ? yl - 7 : yl + 16) + '">Local</text>';
+    g += '<text class="lab" x="' + (X(p0.x)) + '" y="' + (up ? yc + 16 : yc - 7) + '">Cloud</text>';
+    /* this job */
+    var cx = X(S.req);
+    if(S.req >= 10 && S.req <= 1e5){
+      g += '<line x1="' + cx + '" x2="' + cx + '" y1="' + t + '" y2="' + (H - b) + '" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 3"/>';
+      g += '<circle cx="' + cx + '" cy="' + Y(local(S.req).month) + '" r="4.5" fill="var(--c1)" stroke="var(--surface)" stroke-width="2"/>';
+      g += '<circle cx="' + cx + '" cy="' + Y(cloud(S.req).month) + '" r="4.5" fill="var(--c2)" stroke="var(--surface)" stroke-width="2"/>';
+      g += '<text x="' + (cx + 4) + '" y="' + (t + 8) + '">your job</text>';
+    }
+    g += '<line id="cross" x1="0" x2="0" y1="' + t + '" y2="' + (H - b) + '" stroke="var(--ink)" stroke-width="1" visibility="hidden"/>';
+    g += '<rect id="hit" x="' + l + '" y="' + t + '" width="' + (W - l - r) + '" height="' + (H - t - b) + '" fill="transparent"/>';
+    svg.innerHTML = '<title id="chartT">Monthly cost against requests per day</title>' + g;
+    /* break-even */
+    var be = null; for(var i = 1; i < pts.length; i++){ if((pts[i - 1].c - pts[i - 1].l) * (pts[i].c - pts[i].l) <= 0 && pts[i].c >= pts[i].l){ be = pts[i].x; break; } }
+    $("even").textContent = be ? "Break-even: above about " + num(round2(be)) + " requests a day, local is cheaper for this job" + (local(1e5).boxes > 1 ? " (the steps are where another machine is needed)" : "") + "." : (pts[0].l > pts[0].c && pts[pts.length - 1].l > pts[pts.length - 1].c ? "With these prices, the cloud is cheaper at every amount of use shown." : "Local is cheaper at every amount of use shown.");
+    $("tbl").innerHTML = '<tr><th>Requests/day</th><th>Local</th><th>Machines</th><th>Cloud</th></tr>' + [10, 50, 100, 500, 1000, 5000, 10000, S.req].filter(function(v, i, a){ return a.indexOf(v) === i }).sort(function(a, b){ return a - b }).map(function(x){ var L = local(x); return '<tr' + (x === S.req ? ' style="font-weight:700"' : '') + '><td>' + x.toLocaleString() + (x === S.req ? " (your job)" : "") + '</td><td>' + money(L.month) + '</td><td>' + L.boxes + '</td><td>' + money(cloud(x).month) + '</td></tr>' }).join("");
+    var hit = $("hit"), tip = $("tip"), cross = $("cross");
+    function move(ev){
+      var bx = svg.getBoundingClientRect(), sx = (ev.clientX - bx.left) / bx.width * W;
+      var x = Math.pow(10, 1 + Math.max(0, Math.min(1, (sx - l) / (W - l - r))) * 4); x = round2(x);
+      var L = local(x), C = cloud(x);
+      cross.setAttribute("x1", X(x)); cross.setAttribute("x2", X(x)); cross.setAttribute("visibility", "visible");
+      tip.innerHTML = '<b>' + x.toLocaleString() + '</b> requests/day<br>Local <b>' + money(L.month) + '</b>' + (L.boxes > 1 ? " (" + L.boxes + " machines)" : "") + '<br>Cloud <b>' + money(C.month) + '</b>';
+      tip.style.display = "block";
+      var px = X(x) / W * bx.width; tip.style.left = Math.max(4, Math.min(bx.width - tip.offsetWidth - 4, px - tip.offsetWidth / 2)) + "px"; tip.style.top = "6px";
+    }
+    hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move);
+    hit.addEventListener("pointerleave", function(ev){ if(ev.pointerType !== "mouse") return; tip.style.display = "none"; cross.setAttribute("visibility", "hidden") });
+  }
+  function round2(x){ var p = Math.pow(10, Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p }
+  function niceStep(x){ var p = Math.pow(10, Math.floor(Math.log10(x || 1))), n = x / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p }
+  function short(y){ return y >= 1000 ? "$" + Math.round(y / 1000) + "k" : y >= 1 ? "$" + Math.round(y) : "$" + y }
+
+  function verdict(){
+    var L = local(S.req), C = cloud(S.req), sc = { local:0, cloud:0 }, why = { local:[], cloud:[] }, strong = { local:0, cloud:0 };
+    CHECKS.forEach(function(c){ if(S.checks[c.id]){ sc[c.side] += c.w; why[c.side].push(c.why); if(c.w >= 3) strong[c.side]++; } });
+    var cheaper = L.month < C.month ? "local" : "cloud", ratio = Math.max(L.month, C.month) / Math.max(0.01, Math.min(L.month, C.month));
+    if(ratio > 1.5){ sc[cheaper] += 2; why[cheaper].push("Cheaper for this job (" + money(Math.min(L.month, C.month)) + " vs " + money(Math.max(L.month, C.month)) + " a month)."); }
+    else why[cheaper].push("A little cheaper, but cost is close either way.");
+    if(!L.fits){ sc.cloud += 2; why.cloud.push("The chosen model doesn’t fit on the chosen hardware."); }
+    var v, txt;
+    if(strong.local && strong.cloud){ v = "Both: a hybrid"; txt = "Keep sensitive and everyday work on the local model, and send only hard jobs with no sensitive data to the cloud."; }
+    else if(sc.local - sc.cloud >= 2){ v = "Leaning local"; txt = ""; }
+    else if(sc.cloud - sc.local >= 2){ v = "Leaning cloud"; txt = ""; }
+    else { v = "Close call"; txt = "Try a small pilot both ways and compare the answers, not just the bills."; }
+    var list = why.local.map(function(w){ return "<li><b>Local:</b> " + esc(w) + "</li>" }).concat(why.cloud.map(function(w){ return "<li><b>Cloud:</b> " + esc(w) + "</li>" }));
+    $("verdict").innerHTML = '<b class="v">' + v + '</b>' + (txt ? "<p>" + esc(txt) + "</p>" : "") + '<ul>' + list.join("") + '</ul>';
+  }
+
+  /* ---------- Controls ---------- */
+  var FIELDS = ["req","days","tin","tout","price","years","kwh","hours","admin","rate","pin","pout"];
+  function fill(){
+    FIELDS.forEach(function(k){ $(k).value = S[k] });
+    $("hw").value = S.hw; $("lm").value = S.lm;
+    Array.prototype.forEach.call($("presets").children, function(b){ b.setAttribute("aria-pressed", b.dataset.id === S.preset ? "true" : "false") });
+    Array.prototype.forEach.call($("tiers").children, function(b){ b.setAttribute("aria-pressed", b.dataset.id === S.tier ? "true" : "false") });
+  }
+  function chip(box, list, onpick){ list.forEach(function(x){ var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = x.name; b.dataset.id = x.id; b.onclick = function(){ onpick(x); save(); fill(); draw(); }; box.appendChild(b); }) }
+  chip($("presets"), PRESETS, function(p){ S.preset = p.id; S.req = p.req; S.tin = p.tin; S.tout = p.tout; S.days = p.days; });
+  chip($("tiers"), TIERS, function(tr){ S.tier = tr.id; S.pin = tr.pin; S.pout = tr.pout; });
+  $("hw").innerHTML = HW.map(function(h){ return '<option value="' + h.id + '">' + esc(h.name) + '</option>' }).join("");
+  $("lm").innerHTML = LM.map(function(m){ return '<option value="' + m.id + '">' + esc(m.name) + ' · ' + m.gb + ' GB</option>' }).join("");
+  FIELDS.forEach(function(k){ $(k).addEventListener("input", function(){ var v = parseFloat(this.value); if(!(v >= 0)) return; if(/req|tin|tout|days|hours|years/.test(k) && v < 1) return; S[k] = v; if(/pin|pout/.test(k)) S.tier = ""; if(/req|tin|tout|days/.test(k)) S.preset = ""; save(); fill2(); draw(); }) });
+  function fill2(){ Array.prototype.forEach.call($("presets").children, function(b){ b.setAttribute("aria-pressed", b.dataset.id === S.preset ? "true" : "false") }); Array.prototype.forEach.call($("tiers").children, function(b){ b.setAttribute("aria-pressed", b.dataset.id === S.tier ? "true" : "false") }); }
+  $("hw").onchange = function(){ S.hw = this.value; S.price = by(HW, S.hw).price; S.mtps = S.mpf = null; save(); fill(); draw(); showM(); };
+  $("lm").onchange = function(){ S.lm = this.value; S.mtps = S.mpf = null; save(); draw(); showM(); };
+  $("checks").innerHTML = CHECKS.map(function(c){ return '<label class="check"><input type="checkbox" data-c="' + c.id + '"' + (S.checks[c.id] ? " checked" : "") + '><span>' + esc(c.t) + '</span></label>' }).join("");
+  $("checks").addEventListener("change", function(e){ var id = e.target.getAttribute("data-c"); if(!id) return; if(e.target.checked) S.checks[id] = 1; else delete S.checks[id]; save(); verdict(); });
+
+  /* ---------- Measuring a real server ---------- */
+  var st = {}; try { st = JSON.parse(localStorage.getItem("ll-chat") || "{}") } catch(e){}
+  var srv = { url:st.url || (location.protocol === "http:" ? location.origin : ""), ok:false, model:st.model || "" }, meas = null;
+  function base(){ return (srv.url || "").replace(/\/+$/,"").replace(/\/v1$/,"") }
+  function isMixed(){ return location.protocol === "https:" && /^http:/i.test(base()) }
+  $("mixed").hidden = location.protocol !== "https:"; $("url").value = srv.url;
+  function setSrv(ok, msg){ srv.ok = ok; $("dot").className = "dot" + (ok ? " ok" : ""); $("srvSum").textContent = ok ? "Server: " + (srv.model || "connected") : "Measure your own server’s speed (optional)"; if(msg !== undefined){ $("stat").textContent = msg; $("stat").className = "srvstat " + (ok ? "ok" : "bad"); } }
+  function connect(){
+    srv.url = $("url").value.trim(); if(srv.url && !/^https?:\/\//i.test(srv.url)){ srv.url = "http://" + srv.url; $("url").value = srv.url; }
+    st.url = srv.url; try { localStorage.setItem("ll-chat", JSON.stringify(st)) } catch(e){}
+    if(!srv.url){ setSrv(false, ""); return; } if(isMixed()){ setSrv(false, "Blocked by the browser: see the yellow note."); return; }
+    $("stat").textContent = "Connecting…"; $("stat").className = "srvstat";
+    var c = new AbortController(), tm = setTimeout(function(){ c.abort() }, 6000);
+    fetch(base() + "/v1/models", { signal:c.signal }).then(function(r){ clearTimeout(tm); if(!r.ok) throw new Error("HTTP " + r.status); return r.json() }).then(function(j){
+      var ids = (j.data || []).map(function(m){ return m.id }).filter(function(i){ return i && !/embed/i.test(i) }), sel = $("model");
+      sel.innerHTML = ""; (ids.length ? ids : [""]).forEach(function(id){ var o = document.createElement("option"); o.value = id; o.textContent = id || "(default)"; sel.appendChild(o) });
+      if(srv.model && ids.indexOf(srv.model) >= 0) sel.value = srv.model; srv.model = sel.value; setSrv(true, "Connected.");
+    }, function(e){ clearTimeout(tm); setSrv(false, "Couldn’t reach " + srv.url + " (" + (e.name === "AbortError" ? "timed out" : e.message) + ")."); });
+  }
+  $("go").onclick = connect;
+  $("model").addEventListener("change", function(){ srv.model = this.value; st.model = srv.model; try { localStorage.setItem("ll-chat", JSON.stringify(st)) } catch(e){} setSrv(true); });
+  var FILL = "Line 2 maintenance log. ".repeat(1) + "The infeed conveyor runs at 45 feet per minute with a 5 HP motor. ".repeat(60);
+  $("measure").onclick = function(){
+    if(!srv.ok){ $("mstat").textContent = "Connect first."; $("mstat").className = "srvstat bad"; return; }
+    $("measure").disabled = true; $("mstat").textContent = "Sending a long prompt and asking for about 200 words…"; $("mstat").className = "srvstat";
+    var body = { messages:[{ role:"user", content:FILL + "\n\nIgnore the log above. Write about 200 words on how a conveyor drive works. /no_think" }], max_tokens:300, temperature:0.7, stream:false };
+    if(srv.model) body.model = srv.model;
+    var t0 = performance.now();
+    fetch(base() + "/v1/chat/completions", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) })
+      .then(function(r){ return r.text().then(function(t){ if(!r.ok) throw new Error("HTTP " + r.status + ": " + t.slice(0, 160)); return JSON.parse(t) }) })
+      .then(function(j){
+        var secs = (performance.now() - t0) / 1000, u = j.usage || {}, tm = j.timings || {};
+        var tps = tm.predicted_per_second || (u.completion_tokens ? u.completion_tokens / secs : 0), pps = tm.prompt_per_second || 0;
+        if(!tps) throw new Error("the reply had no token counts");
+        meas = { tps:tps, pps:pps };
+        $("mstat").innerHTML = "Measured: <b>" + tps.toFixed(1) + " tokens/s</b> writing" + (pps ? ", <b>" + Math.round(pps).toLocaleString() + " tokens/s</b> reading the prompt" : " (this server doesn’t report prompt speed; the estimate is kept for that)") + (tm.predicted_per_second ? "" : ". Counted from the total time, so slightly low.");
+        $("mstat").className = "srvstat ok"; $("useM").hidden = false;
+      }).catch(function(e){ $("mstat").textContent = "Measuring failed: " + e.message; $("mstat").className = "srvstat bad"; })
+      .then(function(){ $("measure").disabled = false });
+  };
+  $("useM").onclick = function(){ if(!meas) return; S.mtps = meas.tps; S.mpf = meas.pps || null; save(); draw(); showM(); };
+  $("clearM").onclick = function(){ S.mtps = S.mpf = null; save(); draw(); showM(); };
+  function showM(){ $("clearM").hidden = !S.mtps; }
+
+  fill(); draw(); showM();
+  if(srv.url && !isMixed()) connect();
+})();
+</script>
+<script>
+/* Theme button: cycles Auto (follow the device), Light and Dark; the choice is shared by every LLM Lab page */
+(function(){
+  var b=document.getElementById("themeBtn"); if(!b) return;
+  var ICON={auto:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>',
+    light:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    dark:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'};
+  var NAME={auto:"Auto",light:"Light",dark:"Dark"}, NEXT={auto:"light",light:"dark",dark:"auto"};
+  function get(){ try{ var t=localStorage.getItem("ll-theme"); return t==="light"||t==="dark"?t:"auto" }catch(e){ return "auto" } }
+  function apply(t){
+    if(t==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",t);
+    b.innerHTML=ICON[t]+"<span>"+NAME[t]+"</span>";
+    b.setAttribute("aria-label","Color theme: "+NAME[t]+". Change to "+NAME[NEXT[t]]);
+    b.title="Color theme: "+NAME[t]+(t==="auto"?" (follows this device)":"");
+  }
+  b.addEventListener("click",function(){ var t=NEXT[get()]; try{ if(t==="auto") localStorage.removeItem("ll-theme"); else localStorage.setItem("ll-theme",t) }catch(e){} apply(t); });
+  apply(get());
+})();
+</script>
+</body>
+</html>

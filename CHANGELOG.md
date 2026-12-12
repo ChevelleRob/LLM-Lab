@@ -5,6 +5,7 @@ Each tool has its own version number, shown in its header bar.
 
 ## Home page (`index.html`)
 
+- **v1.9** Added the Local vs. cloud card; book card: v1.5
 - **v1.8** Added the Tools & agents card; book card: v1.4
 - **v1.7** Added the RAG card; book card: v1.3
 - **v1.6** Added the Prompting card; book card: v1.2
@@ -39,6 +40,7 @@ Each tool has its own version number, shown in its header bar.
 
 ## Book (`book/`)
 
+- **v1.5** New chapter 10, Local vs. cloud; chapter 1 lists the new tool; Glossary adds API key, break-even, cloud, hybrid, local model, open-weight model, price per million tokens and utilization; PDFs rebuilt
 - **v1.4** New chapter 9, Tools & agents; chapter 1 lists the new tool; Glossary adds agent loop, Hermes Agent, human in the loop, MCP, step limit, tool, tool call and tool result; PDFs rebuilt
 - **v1.3** New chapter 8, RAG; chapter 1 lists the new tool; Glossary adds BM25, chunk, citation, cosine similarity, embedding, embedding model, fine-tuning, hybrid search, keyword search, overlap, vector and vector database, and a RAG meaning for top-k; PDFs rebuilt
 - **v1.2** New chapter 7, Prompting; chapter 1 lists the new tool; Glossary adds chain of thought, few-shot, zero-shot, grounding, JSON, prompting, reasoning model and structured output; PDFs rebuilt
@@ -60,3 +62,7 @@ Each tool has its own version number, shown in its header bar.
 ## Tools & agents (`agents/`)
 
 - **v1.0** First version: a simulated Line 2 infeed conveyor (tags and alarms) in five situations: infeed stopped on a drive fault, won’t restart, check the motor current, change the speed, and a request with no tool for it. Five tools (get_alarms, read_tag, search_manual, create_work_order, write_tag) that can be turned off, with their JSON definitions shown; write_tag only allows two tags and checks ranges. Scripted example runs work anywhere, with real tool results; connect a llama.cpp or Ollama server to run a real model through tool calling, with tokens per step, thinking, the raw request, and calls sent as plain text recognized. Changes wait for Allow or Deny; a step limit stops runaway agents; answers are flagged when they claim a work order that wasn’t created
+
+## Local vs. cloud (`local-cloud/`)
+
+- **v1.0** First version: four example jobs (class lab chat, RAG maintenance assistant, troubleshooting agent, nightly summaries) or your own requests and tokens; local hardware (RTX 4060 Ti, 3090, 4090, Jetson AGX Xavier 32 GB and Orin 64 GB) and model (Llama 3.1 8B to Llama 3.3 70B) with price, years, electricity, hours on and upkeep; cloud prices for a small, mid-size or large model, or your own. Shows speed, seconds per answer, how busy the machine is (adding machines past 70 percent), and the monthly cost of each, with a log-log break-even chart (tap for values) and a table. Measure a llama.cpp or Ollama server to replace the speed estimate. A checklist (data on site, offline, teaching, repeatability, best quality, bursty use, no upkeep, many users) gives a leaning with reasons, and an example shows what a cloud prompt would send out

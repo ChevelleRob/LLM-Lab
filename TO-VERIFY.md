@@ -80,6 +80,15 @@ Each item says where it appears: tool → tab or page.
 - [ ] **An 8B model** follows the examples’ steps roughly, honors denied approvals and range errors, and refuses to start the conveyor. *Tools & agents → all situations; Book ch. 9 → Try it*
 - [ ] **Hermes Agent** (Nous Research): open source, runs on your own hardware, and works with a local llama.cpp or Ollama server through the OpenAI-compatible API; whether it supports MCP. *Book ch. 9 → MCP and agent programs*
 
+## Local vs. cloud
+
+- [ ] **Example cloud prices** per million tokens (small $0.15 in / $0.60 out, mid $1 / $4, large $3 / $15) are in the right range today, and output costs 3 to 5 times input. *Local vs. cloud → cloud tiers; Book ch. 10*
+- [ ] **Machine prices and power** (PC with RTX 4060 Ti $1,200, 250 W busy / 60 W idle; RTX 3090 $1,800, 450 / 90 W; RTX 4090 $3,200, 550 / 90 W; Jetson AGX Xavier 32 GB $1,000, 30 / 10 W; AGX Orin 64 GB $2,000, 60 / 15 W). *Local vs. cloud → hardware*
+- [ ] **Prompt reading is 20–60 times faster than writing** (the tool uses 50× for the 4060 Ti and 3090, 60× for the 4090, 20× for Xavier and 25× for Orin). Measure with the tool’s Measure button on llama.cpp, which reports `timings.prompt_per_second`. *Local vs. cloud → speed; Book ch. 10*
+- [ ] **Q4_K_M file sizes**: Llama 3.1 8B 4.9 GB, Qwen3 14B 9.0 GB, Qwen3 32B 19.8 GB, Llama 3.3 70B 42.5 GB. *Local vs. cloud → models*
+- [ ] **Licenses**: Llama’s community license and Qwen3’s Apache 2.0 allow business use, with conditions (Llama’s for very large companies and naming). *Book ch. 10 → Reliability and control*
+- [ ] **`/no_think`** in the measuring prompt turns off Qwen3 thinking on both servers. *Local vs. cloud → Measure*
+
 ## Confirmed
 
 (none yet)

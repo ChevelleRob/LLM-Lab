@@ -154,7 +154,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 <body>
 <header class="top">
   <div class="inner">
-    <div class="brand"><h1><a href="../">LLM Lab</a></h1><span>The book</span><span class="ver">v1.4</span><button class="themebtn" id="themeBtn" type="button"></button></div>
+    <div class="brand"><h1><a href="../">LLM Lab</a></h1><span>The book</span><span class="ver">v1.5</span><button class="themebtn" id="themeBtn" type="button"></button></div>
   </div>
 </header>
 <main class="wrap" id="main"><p class="muted" style="margin-top:20px">Loading…</p></main>
@@ -173,6 +173,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
     { f:"07-prompting", t:"Prompting: getting the answer you need", d:"Be specific, system prompts, few-shot examples, JSON output, step by step, and grounding in facts.", tool:["prompting","Prompting"] },
     { f:"08-rag", t:"RAG: answering from your own documents", d:"Chunks, keyword and meaning search, embeddings, building a grounded prompt with citations, and fixing bad answers.", tool:["rag","RAG"] },
     { f:"09-tools-and-agents", t:"Tools & agents: a model that can look things up and act", d:"Tool definitions, tool calls, the agent loop, token cost, safety and approvals, MCP and Hermes Agent.", tool:["agents","Tools & agents"] },
+    { f:"10-local-vs-cloud", t:"Local vs. cloud: where should the model run?", d:"Fixed cost vs. pay per token, a worked example, speed and capacity, quality, privacy, reliability, and hybrid setups.", tool:["local-cloud","Local vs. cloud"] },
     { f:"99-glossary", t:"Glossary", d:"Every key term, in one place." }
   ];
   var q = new URLSearchParams(location.search), c = q.get("c"), pdf = q.has("pdf");

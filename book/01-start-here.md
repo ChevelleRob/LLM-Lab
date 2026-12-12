@@ -33,6 +33,7 @@ Chapter 5 explains why the amount of memory decides which models you can run, an
 | [Prompting](../prompting/) | How the way you ask changes the answer: roles, examples, JSON, step by step, facts | 7 |
 | [RAG](../rag/) | Answering from your own documents: chunks, keyword and meaning search, citations | 8 |
 | [Tools & agents](../agents/) | A model that uses tools in a loop: PLC tags, alarms, the manual, work orders, and approvals | 9 |
+| [Local vs. cloud](../local-cloud/) | Your own hardware or a cloud service: cost, speed, capacity, quality and privacy | 10 |
 
 Every tool works on a phone. Sampling, Memory & quantization, Context window and part of Tokens work anywhere, even with no model running. Chat, and the real-model part of Tokens, need a model server on the lab network (Chapter 2).
 

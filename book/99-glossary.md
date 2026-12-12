@@ -4,11 +4,15 @@
 
 **Agent loop**: send the conversation and tools to the model, run any tool calls it makes, add the results, and repeat until it answers.
 
+**API key**: a secret string that identifies you to a cloud service and lets it bill you. Treat it like a password.
+
 **API**: the set of requests a server understands. Ollama and llama.cpp both speak the **OpenAI-compatible API**, mainly `/v1/chat/completions`.
 
 **Bandwidth (memory bandwidth)**: how many gigabytes per second a GPU or CPU can read from its memory. It sets how fast a model writes tokens.
 
 **BM25**: the standard formula for keyword search. It scores a chunk higher for rare words from the question, words it repeats, and being short.
+
+**Break-even**: the amount of use where two options cost the same. Above it, the one with the fixed cost is cheaper.
 
 **Chain of thought**: having the model write out its steps before the answer, so each step helps the next. Reasoning models do it on their own.
 
@@ -17,6 +21,8 @@
 **Chunk**: a small piece of a document, often a paragraph, that RAG searches and puts in the prompt.
 
 **Citation**: a mark like [2] in an answer that points to the document a fact came from, so a person can check it.
+
+**Cloud (cloud service)**: a model run by a company in its data center, reached over the internet and usually paid for per token.
 
 **Context (context window, context length)**: how many tokens the model can keep in mind at once, counting the system prompt, the whole conversation and the reply. The server sets it (`-c` in llama.cpp, `num_ctx` in Ollama).
 
@@ -50,6 +56,8 @@
 
 **Hybrid search**: using keyword search and meaning search together and combining the results.
 
+**Hybrid**: using a local model for some jobs and a cloud model for others, often choosing by how sensitive the data is and how hard the job is.
+
 **Jetson**: Nvidia's small computers with a built-in GPU, for robots and edge devices. The AGX Xavier and AGX Orin share one pool of memory between the CPU and GPU.
 
 **JSON**: a standard text format for data, like `{"asset": "CP-7", "parts": ["PS-24-10"]}`, easy for programs to read.
@@ -64,6 +72,8 @@
 
 **LLM (large language model)**: a model trained on huge amounts of text to predict the next token.
 
+**Local model**: a model running on hardware you own, such as a lab PC or a Jetson. Nothing is sent outside.
+
 **MCP (Model Context Protocol)**: a standard way to package tools as a small server that any agent program speaking MCP can use.
 
 **Min-p**: a sampler setting that cuts tokens whose chance is below a fraction of the top token's chance.
@@ -72,9 +82,13 @@
 
 **Ollama**: an easy-to-use program that downloads and runs models, built on llama.cpp.
 
+**Open-weight model**: a model whose weights anyone can download and run, such as Llama and Qwen. It comes with a license.
+
 **Overlap (chunk overlap)**: repeating the end of one chunk at the start of the next, so a fact on the boundary isn’t split.
 
 **Parameter**: another word for a weight. "8B" means 8 billion parameters.
+
+**Price per million tokens**: how cloud services charge, with separate prices for tokens in and tokens out.
 
 **Prompt**: the text sent to the model: the system prompt plus the conversation.
 
@@ -123,6 +137,8 @@
 **Top-p**: a sampler setting that keeps the most likely tokens until their chances add up to p.
 
 **Unified memory**: memory shared by the CPU and GPU, as on a Jetson.
+
+**Utilization (busy)**: the share of the time a machine is working on requests. Above about 70 percent, people start waiting.
 
 **Vector**: a list of numbers. An embedding is a vector.
 
