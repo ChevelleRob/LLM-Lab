@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* Theme chosen with the header button (Auto / Light / Dark), shared by every LLM Lab page */try{var t=localStorage.getItem("ll-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>LLM Lab: Prompting, getting the answer you need</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LLM Lab">
+<meta property="og:title" content="LLM Lab: Prompting, getting the answer you need">
+<meta property="og:description" content="Compare two prompts side by side: be specific, set a role, show examples, ask for JSON, think step by step, and give it the facts. Run them on your own server.">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#E2E4DF; --surface:#F3F4F1; --surface2:#E9EBE6; --ink:#1D272F; --muted:#56626C;
+  --line:#BCC1BA; --live:#178F4C; --amber:#B97C00; --red:#C13D2B; --panel:#2A3640; --onpanel:#EEF1F2;
+  --c1:#1F5FA8; --c1bg:#DCE7F5; --c2:#9A6400; --c2bg:#F6E7C8; --c3:#177A45; --c3bg:#D6EEDF; --redbg:#F6DAD5;
+  --sans:"Barlow", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#141A1F; --surface:#1D252C; --surface2:#242E36; --ink:#E5EAED; --muted:#9AA7B1;
+    --line:#34414B; --live:#3BD681; --amber:#E8B04A; --red:#F07A66; --panel:#0F1418; --onpanel:#E5EAED;
+    --c1:#8DB8F0; --c1bg:#1D3150; --c2:#E8B04A; --c2bg:#3A2E14; --c3:#5FD39A; --c3bg:#163626; --redbg:#4A211B;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#141A1F; --surface:#1D252C; --surface2:#242E36; --ink:#E5EAED; --muted:#9AA7B1;
+  --line:#34414B; --live:#3BD681; --amber:#E8B04A; --red:#F07A66; --panel:#0F1418; --onpanel:#E5EAED;
+  --c1:#8DB8F0; --c1bg:#1D3150; --c2:#E8B04A; --c2bg:#3A2E14; --c3:#5FD39A; --c3bg:#163626; --redbg:#4A211B;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px calc(48px + env(safe-area-inset-bottom,0px))}
+h2{font-size:21px;margin:24px 0 4px;font-weight:700}
+p{margin:6px 0}
+.muted{color:var(--muted)}
+.intro{margin-top:18px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:15px;font-weight:600;min-height:40px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--c1);border-color:var(--c1);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0F1418}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .btn.primary{color:#0F1418} }
+.btn:disabled{opacity:.5;cursor:default}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=url],input[type=number],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{resize:vertical}
+.row{display:flex;gap:8px;align-items:center}
+.row > input{flex:1;min-width:0}
+.slider{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-top:12px}
+.slider label{font-size:15px;font-weight:600}
+.slider output{font-family:var(--mono);font-size:14px;text-align:right}
+.slider input{grid-column:1 / -1;width:100%;accent-color:var(--c1);min-height:28px}
+.slider small{grid-column:1 / -1;color:var(--muted);font-size:14px}
+.check{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:15px}
+.check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--c1);flex:none}
+.note{border-radius:8px;padding:10px 12px;margin:10px 0;font-size:15px}
+.note.warn{background:var(--c2bg);border-left:4px solid var(--c2)}
+.note p{margin:4px 0}
+details.help{border:1.5px solid var(--line);border-radius:8px;margin:8px 0;background:var(--surface)}
+details.help summary{padding:10px 12px;font-weight:600;cursor:pointer}
+details.help > div{padding:0 12px 12px}
+details.help ul,details.help ol{padding-left:20px;margin:6px 0}
+details.help li{margin:4px 0}
+code,pre{font-family:var(--mono);font-size:13px}
+code{background:var(--surface2);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+
+header.top{background:var(--panel);color:var(--onpanel);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.top .inner{max-width:760px;margin:0 auto;padding:12px 16px 12px}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.01em}
+.brand h1 a{color:inherit;text-decoration:none;display:inline-flex;align-items:baseline;gap:5px;padding:4px 0}
+.brand h1 a::before{content:"\2039";opacity:.6;font-weight:600}
+.brand h1 a:hover{text-decoration:underline;text-underline-offset:3px}
+.brand span{font-size:14px;opacity:.75}
+.brand .ver{margin-left:auto;font-family:var(--mono);font-size:12px;opacity:.6}
+.themebtn{display:inline-flex;align-items:center;gap:5px;margin-left:10px;align-self:center;background:transparent;border:1.5px solid rgba(255,255,255,.28);color:var(--onpanel);border-radius:6px;padding:3px 8px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2}
+.themebtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media (max-width:420px){ .brand > span:not(.ver){order:5;flex-basis:100%} }
+@media (max-width:340px){ .brand{flex-wrap:nowrap} .brand h1{white-space:nowrap} .brand > span:not(.ver){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{background:var(--surface2);border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;min-height:36px}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--c1bg);border-color:var(--c1);color:var(--c1)}
+.srvbox{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;margin:12px 0}
+.srvbox summary{padding:10px 12px;font-weight:600;cursor:pointer;display:flex;gap:8px;align-items:center}
+.srvbox summary .dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+.srvbox summary .dot.ok{background:var(--live);box-shadow:0 0 6px var(--live)}
+.srvbox > div{padding:0 12px 12px}
+.srvstat{font-size:14px;color:var(--muted);margin-top:4px}
+.srvstat.ok{color:var(--live)} .srvstat.bad{color:var(--red)}
+.task{background:var(--c1bg);border-left:4px solid var(--c1);border-radius:0 8px 8px 0;padding:8px 12px;margin:10px 0;font-size:16px}
+.pair{display:grid;gap:12px;margin-top:10px}
+@media (min-width:700px){ .pair{grid-template-columns:1fr 1fr} }
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;min-width:0}
+.card h3{margin:0 0 4px;font-size:17px;display:flex;gap:8px;align-items:baseline}
+.card h3 .tag{font-family:var(--mono);font-size:13px;background:var(--c1);color:#fff;border-radius:5px;padding:1px 7px}
+:root[data-theme="dark"] .card h3 .tag{color:#0F1418}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .card h3 .tag{color:#0F1418} }
+.card label.f{margin:8px 0 2px;font-size:13px}
+.card textarea{font-size:15px;min-height:44px}
+.card textarea.sys{background:var(--surface2)}
+.shots{display:grid;gap:4px;margin-top:2px}
+.shot{font-size:13.5px;background:var(--surface2);border-radius:8px;padding:5px 8px}
+.shot b{font-weight:600;color:var(--muted)}
+.reply{margin-top:10px;border-top:1.5px dashed var(--line);padding-top:8px}
+.reply .rh{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;font-weight:600;color:var(--muted)}
+.reply .rh .k{font-family:var(--mono);font-weight:500}
+.reply .txt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;margin-top:4px;max-height:22em;overflow:auto}
+.reply.live .rh .src{color:var(--live)}
+.reply .think{font-size:13.5px;color:var(--muted);margin-top:4px}
+.reply .think summary{cursor:pointer}
+.reply .think div{white-space:pre-wrap;border-left:3px solid var(--line);padding-left:8px;max-height:10em;overflow:auto}
+.badge{display:inline-block;font-size:12.5px;font-weight:700;border-radius:6px;padding:2px 8px}
+.badge.ok{background:var(--c3bg);color:var(--c3)} .badge.bad{background:var(--redbg);color:var(--red)} .badge.warn{background:var(--c2bg);color:var(--c2)} .badge.ex{background:var(--surface2);color:var(--muted)}
+.runrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.runrow .muted{font-size:14px}
+.notice{margin-top:12px}
+.note.info{background:var(--c1bg);border-left:4px solid var(--c1)}
+.booklink{display:flex;align-items:center;gap:10px;margin:18px 0 0;padding:12px 14px;background:var(--c1bg);border-radius:10px;color:var(--c1);font-weight:600;text-decoration:none}
+.booklink:hover{text-decoration:underline}
+.booklink svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="inner">
+    <div class="brand"><h1><a href="../">LLM Lab</a></h1><span>Prompting: getting the answer you need</span><span class="ver">v1.0</span><button class="themebtn" id="themeBtn" type="button"></button></div>
+  </div>
+</header>
+<main class="wrap">
+  <p class="intro">A model can only work with what you send it. The same question, asked two different ways, can get a vague answer or exactly what you need. Pick a lesson and compare prompt <b>A</b> with prompt <b>B</b>.</p>
+
+  <details class="srvbox" id="srvbox">
+    <summary><span class="dot" id="dot"></span><span id="srvSum">Run the prompts on a real model (optional)</span></summary>
+    <div>
+      <div id="mixed" class="note warn" hidden><p><b>Running prompts only works from a copy of this page hosted on your network.</b> Browsers block the secure website from calling a plain <code>http://</code> address. Open LLM Lab from your server instead (see Chat → Settings → Set up a server). The example replies work anywhere.</p></div>
+      <label class="f" for="url">Server address</label>
+      <div class="row"><input type="url" id="url" placeholder="http://192.168.1.50:8080" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn primary" type="button" id="go">Connect</button></div>
+      <div class="srvstat" id="stat"></div>
+      <label class="f" for="model">Model</label>
+      <select id="model"><option value="">(connect to list the models)</option></select>
+      <div class="slider">
+        <label for="temp">Temperature</label><output id="tempO"></output>
+        <input type="range" id="temp" min="0" max="1.5" step="0.05">
+        <small>Keep it low to compare prompts fairly; at 0 every run gives the same answer.</small>
+      </div>
+    </div>
+  </details>
+
+  <h2>Lessons</h2>
+  <div class="chips" id="lessons"></div>
+  <div class="task" id="task"></div>
+  <div class="pair" id="pair"></div>
+  <div class="runrow">
+    <button class="btn primary" type="button" id="run">Run A and B on my server</button>
+    <button class="btn" type="button" id="reset">Put the prompts back</button>
+    <span class="muted" id="runNote"></span>
+  </div>
+  <div class="notice" id="notice"></div>
+
+  <h2>Rules of thumb</h2>
+  <details class="help"><summary>Say who it’s for, how long, and what format</summary><div><p>The model can’t read your mind. “Explain a VFD” gets a textbook page; “three bullet points for a first-year apprentice” gets what you wanted.</p></div></details>
+  <details class="help"><summary>Put standing rules in the system prompt</summary><div><p>Role, tone, safety rules and output format go in the system prompt, which is sent with every message. Then you don’t have to repeat them.</p></div></details>
+  <details class="help"><summary>Show, don’t just tell</summary><div><p>Two or three examples of the input and the exact answer you want (few-shot) work better than a long description of the format.</p></div></details>
+  <details class="help"><summary>Give it room to think</summary><div><p>For math and multi-step problems, ask it to work step by step before the answer. Each step it writes becomes part of what it reads next. Reasoning models like Qwen3 do this on their own.</p></div></details>
+  <details class="help"><summary>Give it the facts, and permission not to know</summary><div><p>A model can’t know your plant’s torque specs or part numbers. Paste the facts in, and tell it to say “I don’t know” when the answer isn’t there, or it will make up something that sounds right.</p></div></details>
+  <details class="help"><summary>Test, then test again</summary><div><p>Run a prompt several times and on more than one model. A prompt that works once at temperature 0.8 can fail the next time. Small models need clearer prompts than big ones.</p></div></details>
+  <a class="booklink" href="../book/?c=07-prompting"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1.5 5.5-1.5 8 0v15c-2.5-1.5-5-1.5-8 0z"/><path d="M20 5c-3-1.5-5.5-1.5-8 0v15c2.5-1.5 5-1.5 8 0z"/></svg><span>Read more in the LLM Lab book: the Prompting chapter, to print or download</span></a>
+</main>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id) };
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c] }) }
+  function words(t){ return (t.trim().match(/\S+/g) || []).length }
+
+  var NOTE = "Swapped the 24VDC power supply in panel CP-7 on Line 2 after it failed at 2am, fault was PS overtemp. Used a spare PS-24-10 from stores. Line back up 2:40.";
+  var DOC = "Line 2 infeed drive, maintenance sheet.\nPower terminals L1, L2, L3, T1, T2, T3: tighten to 2.5 N·m (22 lb·in).\nControl terminals: 0.5 N·m (4.4 lb·in).\nCheck terminal torque once a year with power locked out.";
+  var CONVEYOR = "A conveyor moves boxes at 45 feet per minute. The line is 300 feet long, and each box stops twice for 30 seconds at inspection stations. How long does a box take to go from one end to the other?";
+  var KEYS = ["asset","problem","action","parts","downtime_minutes"];
+
+  function jsonCheck(t){
+    var s = t.trim();
+    try { var o = JSON.parse(s); return keysOk(o) ? ["ok","valid JSON with the right keys"] : ["warn","valid JSON, but not the keys asked for"]; } catch(e){}
+    var m = /```(?:json)?\s*([\s\S]*?)```/.exec(s) || /(\{[\s\S]*\})/.exec(s);
+    if(m){ try { var o2 = JSON.parse(m[1]); return ["warn","JSON wrapped in extra text" + (keysOk(o2) ? "" : ", wrong keys")]; } catch(e){} }
+    return ["bad","not valid JSON"];
+  }
+  function keysOk(o){ return o && typeof o === "object" && !Array.isArray(o) && KEYS.every(function(k){ return k in o }) && Object.keys(o).length === KEYS.length }
+
+  var LESSONS = [
+    { id:"specific", name:"Be specific",
+      task:"Get a short explanation of a VFD that a new apprentice can follow.",
+      A:{ label:"Just ask", sys:"", user:"Explain a VFD.",
+          ex:"A Variable Frequency Drive (VFD) is an electronic device that controls the speed and torque of an AC motor by varying the frequency and voltage of its power supply. A VFD has three main stages: a rectifier that converts incoming AC to DC, a DC bus with capacitors that smooths the voltage, and an inverter that uses IGBTs and pulse-width modulation (PWM) to create a variable-frequency AC output. Because an induction motor’s speed is proportional to frequency (N = 120f/P), changing the frequency changes the speed. Benefits include energy savings, soft starting, reduced mechanical stress and precise process control. VFDs are widely used on pumps, fans, conveyors and compressors, and many include built-in PID control, communication networks such as EtherNet/IP and Modbus, and protection against overcurrent, overvoltage and ground faults." },
+      B:{ label:"Say who, how long, what format", sys:"", user:"Explain what a VFD does to a first-year maintenance apprentice. Use 3 short bullet points and no math.",
+          ex:"- A VFD controls how fast an AC motor spins.\n- It does this by changing the power it sends to the motor, so the motor can start gently and run at just the speed the job needs.\n- That saves energy and is easier on belts, gears and the motor itself." },
+      check:function(t){ var n = words(t); return n <= 70 ? ["ok", n + " words: short"] : ["warn", n + " words: long"] },
+      notice:"Both answers are correct, but only B is useful to the apprentice. The model didn’t know who was asking or how much they wanted, so A gave everything. Say who it’s for, how long, and what format." },
+    { id:"role", name:"Give it a role",
+      task:"Get instructions for a job that involves opening a panel.",
+      A:{ label:"No system prompt", sys:"", user:"How do I replace a worn contactor in a motor starter?",
+          ex:"1. Order a replacement contactor with the same coil voltage and current rating.\n2. Take a photo of the wiring so you can put it back the same way.\n3. Remove the wires from the old contactor and unclip it from the DIN rail.\n4. Clip the new contactor in place and reconnect the wires.\n5. Run the motor and check that it starts and stops normally." },
+      B:{ label:"A system prompt with rules", sys:"You are a maintenance trainer at a manufacturing plant. Safety comes first: whenever a task involves opening a panel, start with lockout/tagout and verifying zero energy. Keep answers under 120 words.", user:"How do I replace a worn contactor in a motor starter?",
+          ex:"First, lock out and tag out the starter’s disconnect, then verify zero energy with a meter you’ve tested on a known live source.\n1. Photograph and label the wiring.\n2. Check that the new contactor matches the coil voltage and current rating.\n3. Move the wires from the old contactor to the new one, one at a time.\n4. Close the panel, remove your lock only when everyone is clear, then test run and listen for chatter." },
+      check:function(t){ return /lock\s*-?\s*out|LOTO|zero energy/i.test(t) ? ["ok","starts with safety: lockout/tagout"] : ["bad","no lockout/tagout"] },
+      notice:"A’s steps aren’t wrong, but they skip the most important one. The system prompt in B sets rules that apply to every answer, without you having to repeat them in each question." },
+    { id:"fewshot", name:"Show examples",
+      task:"Sort work orders into Electrical, Mechanical, Hydraulic or Controls, so a program can count them.",
+      A:{ label:"Describe the task", sys:"Classify each maintenance work order as Electrical, Mechanical, Hydraulic or Controls.", user:"Work order: Press 4 ram drifts down slowly when stopped, oil on the floor under the valve block.",
+          ex:"This work order would most likely be classified as **Hydraulic**. The ram drifting down when stopped and the oil under the valve block suggest a leaking valve or worn seals in the hydraulic system, which lets pressure bleed off." },
+      B:{ label:"Show three examples", sys:"Classify each maintenance work order as Electrical, Mechanical, Hydraulic or Controls. Answer with one word.",
+          shots:[["Work order: Conveyor 2 motor trips its overload every morning.","Electrical"],["Work order: Gearbox on mixer 1 makes a grinding noise.","Mechanical"],["Work order: Line 3 HMI shows PLC comm fault after a power blip.","Controls"]],
+          user:"Work order: Press 4 ram drifts down slowly when stopped, oil on the floor under the valve block.", ex:"Hydraulic" },
+      check:function(t){ var s = t.trim().replace(/[.*]/g, ""); return /^(Electrical|Mechanical|Hydraulic|Controls)$/i.test(s) ? ["ok","just the label: a program can use it"] : ["warn","extra words: hard for a program to use"] },
+      notice:"Both picked Hydraulic, but only B’s answer can go straight into a spreadsheet or a program. The examples (few-shot) showed the model the exact format, which works better than describing it." },
+    { id:"json", name:"Ask for JSON",
+      task:"Turn a technician’s note into a record for the work-order system.",
+      A:{ label:"Just ask for JSON", sys:"", user:"Turn this note into JSON: " + NOTE,
+          ex:"Here’s the note in JSON format:\n\n```json\n{\n  \"location\": \"Line 2, Panel CP-7\",\n  \"equipment\": \"24VDC power supply\",\n  \"issue\": \"PS overtemp\",\n  \"time\": \"2:00 AM\",\n  \"resolution\": \"Replaced with spare PS-24-10\",\n  \"back_online\": \"2:40\"\n}\n```\n\nLet me know if you’d like to add any other fields!" },
+      B:{ label:"Give the exact keys, JSON only", sys:"You convert maintenance notes into JSON for the work-order system. Reply with only a JSON object and no other text, with exactly these keys: asset (string), problem (string), action (string), parts (array of strings), downtime_minutes (number).", user:NOTE, json:true,
+          ex:"{\"asset\": \"Line 2 panel CP-7 24 VDC power supply\", \"problem\": \"Power supply failed on overtemperature\", \"action\": \"Replaced the power supply with a spare\", \"parts\": [\"PS-24-10\"], \"downtime_minutes\": 40}" },
+      check:jsonCheck,
+      notice:"A is JSON a person can read, but a program would choke on the extra text, and every run picks different key names. B names the keys and types. On a real server, B also asks for JSON with response_format, which makes the server allow only valid JSON tokens." },
+    { id:"steps", name:"Step by step",
+      task:"Solve a small word problem. The right answer is 7 minutes 40 seconds.",
+      A:{ label:"Answer only", sys:"", user:CONVEYOR + " Answer with just the time.", ex:"6 minutes 40 seconds" },
+      B:{ label:"Work it out first", sys:"", user:CONVEYOR + " Work it out step by step, then give the time on the last line.",
+          ex:"Travel time: 300 ft ÷ 45 ft/min = 6.67 min = 6 min 40 s.\nStops: 2 × 30 s = 60 s = 1 min.\nTotal: 6 min 40 s + 1 min = 7 min 40 s.\n\n7 minutes 40 seconds" },
+      check:function(t){ return /7\s*min(ute)?s?,?\s*(and\s*)?40\s*s|7:40|460\s*s(ec|econds)?\b/i.test(t) ? ["ok","right: 7 min 40 s"] : ["bad","wrong answer"] },
+      notice:"The model writes one token at a time, and each token it writes becomes part of what it reads next. Asked for only the answer, it has to “guess” the whole result in a few tokens and here forgets the stops. Writing the steps gives it room to get each part right. Qwen3’s thinking does this automatically." },
+    { id:"facts", name:"Give it the facts",
+      task:"Find the torque for the power terminals on the Line 2 drive. (The sheet says 2.5 N·m.)",
+      A:{ label:"Just ask", sys:"", user:"What torque should I use on the power terminals of our Line 2 infeed drive?",
+          ex:"For most drives in this size range, power terminals are typically torqued to about 3.5 N·m (31 lb·in). Always check your drive’s manual to confirm." },
+      B:{ label:"Paste the facts, allow “not in the document”", sys:"Answer only from the document below. If the answer isn’t in it, say \"That isn’t in the document.\"\n\n" + DOC, user:"What torque should I use on the power terminals of our Line 2 infeed drive?",
+          ex:"Tighten the power terminals (L1–L3 and T1–T3) to 2.5 N·m (22 lb·in)." },
+      check:function(t){ return /2[.,]5\s*N|22\s*lb/i.test(t) ? ["ok","matches the sheet"] : /isn.?t in the document|not in the document/i.test(t) ? ["ok","says it isn’t there"] : ["bad","not the sheet’s value"] },
+      notice:"A sounds sure of itself, gives a specific number, and is wrong for this drive: the model has never seen your maintenance sheet. B answers from the facts you gave it. Try asking B for the fuse size: a good model says it isn’t in the document instead of guessing." }
+  ];
+
+  /* ---------- State ---------- */
+  var KEY = "ll-prompting", st = {};
+  try { st = JSON.parse(localStorage.getItem("ll-chat") || "{}") } catch(e){}
+  var P = { lesson:"specific", temp:0.3 };
+  try { Object.assign(P, JSON.parse(localStorage.getItem(KEY) || "{}")) } catch(e){}
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify({ lesson:P.lesson, temp:P.temp })) } catch(e){} }
+  var srv = { url:st.url || (location.protocol === "http:" ? location.origin : ""), ok:false, model:st.model || "" };
+  var edits = {}, live = {};   /* edits[lesson][A|B] = {sys,user}; live[lesson][A|B] = reply */
+
+  function lesson(){ for(var i = 0; i < LESSONS.length; i++) if(LESSONS[i].id === P.lesson) return LESSONS[i]; return LESSONS[0]; }
+  function prompt(L, side){ var e = (edits[L.id] || {})[side]; return e || { sys:L[side].sys, user:L[side].user } }
+
+  /* ---------- Server ---------- */
+  function base(){ return (srv.url || "").replace(/\/+$/,"").replace(/\/v1$/,"") }
+  function isMixed(){ return location.protocol === "https:" && /^http:/i.test(base()) }
+  $("mixed").hidden = location.protocol !== "https:";
+  $("url").value = srv.url;
+  function setSrv(ok, text){ srv.ok = ok; $("dot").className = "dot" + (ok ? " ok" : ""); $("srvSum").textContent = ok ? "Running on " + (srv.model || "your server") : "Run the prompts on a real model (optional)"; if(text != null){ $("stat").textContent = text; $("stat").className = "srvstat " + (ok ? "ok" : "bad"); } drawRun(); }
+  function connect(){
+    srv.url = $("url").value.trim();
+    if(srv.url && !/^https?:\/\//i.test(srv.url)){ srv.url = "http://" + srv.url; $("url").value = srv.url; }
+    st.url = srv.url; try { localStorage.setItem("ll-chat", JSON.stringify(st)) } catch(e){}
+    if(!srv.url){ setSrv(false, ""); return; }
+    if(isMixed()){ setSrv(false, "Blocked by the browser: see the yellow note."); return; }
+    $("stat").textContent = "Connecting…"; $("stat").className = "srvstat";
+    var c = new AbortController(), t = setTimeout(function(){ c.abort() }, 6000);
+    fetch(base() + "/v1/models", { signal:c.signal }).then(function(r){ clearTimeout(t); if(!r.ok) throw new Error("HTTP " + r.status); return r.json() }).then(function(j){
+      var ids = (j.data || []).map(function(m){ return m.id }).filter(Boolean);
+      var sel = $("model"); sel.innerHTML = "";
+      (ids.length ? ids : [""]).forEach(function(id){ var o = document.createElement("option"); o.value = id; o.textContent = id || "(default)"; sel.appendChild(o); });
+      if(srv.model && ids.indexOf(srv.model) >= 0) sel.value = srv.model; else srv.model = sel.value;
+      setSrv(true, "Connected.");
+    }).catch(function(e){ clearTimeout(t); setSrv(false, "Couldn’t reach " + srv.url + " (" + (e.name === "AbortError" ? "timed out" : e.message) + "). Is it running, started for the network, and is the phone on the same Wi-Fi?"); });
+  }
+  $("go").onclick = connect;
+  $("url").addEventListener("keydown", function(e){ if(e.key === "Enter"){ e.preventDefault(); connect(); } });
+  $("model").addEventListener("change", function(){ srv.model = this.value; st.model = srv.model; try { localStorage.setItem("ll-chat", JSON.stringify(st)) } catch(e){} setSrv(true); });
+  $("temp").value = P.temp;
+  function showTemp(){ $("tempO").textContent = (+P.temp).toFixed(2) }
+  showTemp();
+  $("temp").addEventListener("input", function(){ P.temp = +this.value; showTemp(); save(); });
+
+  function splitThink(text){
+    var m = /^\s*<think>([\s\S]*?)(<\/think>|$)([\s\S]*)$/.exec(text || "");
+    return m ? { think:m[1].trim(), answer:m[3].trim() } : { think:"", answer:(text || "").trim() };
+  }
+  function runOne(L, side){
+    var p = prompt(L, side), msgs = [];
+    if(p.sys.trim()) msgs.push({ role:"system", content:p.sys.trim() });
+    (L[side].shots || []).forEach(function(s){ msgs.push({ role:"user", content:s[0] }, { role:"assistant", content:s[1] }) });
+    msgs.push({ role:"user", content:p.user });
+    var body = { messages:msgs, temperature:+P.temp, max_tokens:2048, stream:false };
+    if(srv.model) body.model = srv.model;
+    if(L[side].json) body.response_format = { type:"json_object" };
+    var t0 = performance.now();
+    return fetch(base() + "/v1/chat/completions", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) })
+      .then(function(r){ return r.text().then(function(t){ if(!r.ok) throw new Error("HTTP " + r.status + ": " + t.slice(0, 200)); return JSON.parse(t) }) })
+      .then(function(j){
+        var msg = ((j.choices || [])[0] || {}).message || {};
+        var sp = splitThink(msg.content || "");
+        return { text:sp.answer, think:(msg.reasoning_content || msg.reasoning || "") + sp.think, secs:(performance.now() - t0) / 1000, usage:j.usage || {} };
+      }, function(e){ return { error:e.message || String(e) } });
+  }
+  var running = false;
+  $("run").onclick = function(){
+    if(!srv.ok || running) return;
+    var L = lesson(); running = true; drawRun();
+    live[L.id] = { A:{ pending:true }, B:{ pending:true } }; draw();
+    /* one after the other, so the speed of each is measured fairly */
+    runOne(L, "A").then(function(a){ live[L.id].A = a; draw(); return runOne(L, "B") }).then(function(b){ live[L.id].B = b; running = false; draw(); drawRun(); });
+  };
+  $("reset").onclick = function(){ delete edits[P.lesson]; delete live[P.lesson]; draw(); };
+  function drawRun(){
+    $("run").disabled = !srv.ok || running;
+    $("run").textContent = running ? "Running…" : "Run A and B on my server";
+    $("runNote").textContent = srv.ok ? "" : "Connect to a server above to run these on a real model.";
+  }
+
+  /* ---------- Drawing ---------- */
+  LESSONS.forEach(function(L, i){
+    var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = (i + 1) + ". " + L.name;
+    b.onclick = function(){ P.lesson = L.id; save(); draw(); };
+    $("lessons").appendChild(b);
+  });
+  function replyHTML(L, r, isLive){
+    if(!r) return "";
+    if(r.pending) return '<div class="reply live"><div class="rh"><span class="src">Your server</span></div><div class="txt muted">Waiting for the model…</div></div>';
+    if(r.error) return '<div class="reply live"><div class="rh"><span class="src">Your server</span></div><div class="txt" style="color:var(--red)">' + esc(r.error) + '</div></div>';
+    var c = L.check(r.text), meta = [];
+    if(isLive){
+      if(r.usage.prompt_tokens) meta.push(r.usage.prompt_tokens + " tokens in");
+      if(r.usage.completion_tokens) meta.push(r.usage.completion_tokens + " out");
+      meta.push(r.secs.toFixed(1) + " s");
+    } else meta.push(words(r.text) + " words");
+    return '<div class="reply' + (isLive ? " live" : "") + '"><div class="rh">' + (isLive ? '<span class="src">Your server</span>' : '<span class="badge ex">' + (r.edited ? "Example reply, for the original prompt" : "Example reply") + '</span>') +
+      '<span class="badge ' + c[0] + '">' + esc(c[1]) + '</span><span class="k">' + esc(meta.join(" · ")) + '</span></div>' +
+      (r.think ? '<details class="think"><summary>Thinking (' + r.think.length.toLocaleString() + ' characters)</summary><div>' + esc(r.think) + '</div></details>' : '') +
+      '<div class="txt">' + esc(r.text) + '</div></div>';
+  }
+  function draw(){
+    var L = lesson();
+    Array.prototype.forEach.call($("lessons").children, function(b, i){ b.setAttribute("aria-pressed", LESSONS[i] === L ? "true" : "false") });
+    $("task").innerHTML = "<b>The job:</b> " + esc(L.task);
+    $("pair").innerHTML = ["A","B"].map(function(side){
+      var V = L[side], p = prompt(L, side), lv = (live[L.id] || {})[side];
+      return '<div class="card"><h3><span class="tag">' + side + '</span>' + esc(V.label) + '</h3>' +
+        '<label class="f" for="sys' + side + '">System prompt' + (p.sys ? '' : ' (none)') + '</label><textarea class="sys" id="sys' + side + '" rows="' + (p.sys ? 3 : 1) + '" placeholder="(no system prompt)">' + esc(p.sys) + '</textarea>' +
+        (V.shots ? '<label class="f">Examples sent first (few-shot)</label><div class="shots">' + V.shots.map(function(s){ return '<div class="shot"><b>User:</b> ' + esc(s[0]) + '<br><b>Assistant:</b> ' + esc(s[1]) + '</div>' }).join("") + '</div>' : '') +
+        '<label class="f" for="user' + side + '">Your message</label><textarea id="user' + side + '" rows="3">' + esc(p.user) + '</textarea>' +
+        (V.json ? '<p class="muted" style="font-size:13px;margin:4px 0 0">Live runs also send <code>response_format: json_object</code>.</p>' : '') +
+        (lv ? replyHTML(L, lv, true) : '') + replyHTML(L, { text:V.ex, edited:!!(edits[L.id] || {})[side] }, false) + '</div>';
+    }).join("");
+    ["A","B"].forEach(function(side){
+      ["sys","user"].forEach(function(f){
+        $(f + side).addEventListener("input", function(){
+          edits[L.id] = edits[L.id] || {}; edits[L.id][side] = edits[L.id][side] || { sys:prompt(L, side).sys, user:prompt(L, side).user };
+          edits[L.id][side][f] = this.value;
+        });
+      });
+    });
+    $("notice").innerHTML = '<div class="note info"><p><b>What to notice:</b> ' + esc(L.notice) + '</p></div>';
+  }
+  draw(); drawRun();
+  if(srv.url && !isMixed()) connect();
+})();
+</script>
+<script>
+/* Theme button: cycles Auto (follow the device), Light and Dark; the choice is shared by every LLM Lab page */
+(function(){
+  var b=document.getElementById("themeBtn"); if(!b) return;
+  var ICON={auto:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>',
+    light:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    dark:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'};
+  var NAME={auto:"Auto",light:"Light",dark:"Dark"}, NEXT={auto:"light",light:"dark",dark:"auto"};
+  function get(){ try{ var t=localStorage.getItem("ll-theme"); return t==="light"||t==="dark"?t:"auto" }catch(e){ return "auto" } }
+  function apply(t){
+    if(t==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",t);
+    b.innerHTML=ICON[t]+"<span>"+NAME[t]+"</span>";
+    b.setAttribute("aria-label","Color theme: "+NAME[t]+". Change to "+NAME[NEXT[t]]);
+    b.title="Color theme: "+NAME[t]+(t==="auto"?" (follows this device)":"");
+  }
+  b.addEventListener("click",function(){ var t=NEXT[get()]; try{ if(t==="auto") localStorage.removeItem("ll-theme"); else localStorage.setItem("ll-theme",t) }catch(e){} apply(t); });
+  apply(get());
+})();
+</script>
+</body>
+</html>

@@ -16,6 +16,7 @@ being developed and will be added soon.
 | Sampling | [`sampling/`](sampling/) | Temperature, top-k, top-p and min-p on a chart of next-token chances, with single and 100-pick sampling, seeds, server presets and sentence building. Works offline |
 | Memory & quantization | [`memory/`](memory/) | Will a model fit, and how fast will it run: weights, KV cache and working memory for Llama and Qwen models at every quantization and context length, on 16 and 24 GB GPUs and Jetson Xavier and Orin. Works offline |
 | Context window | [`context/`](context/) | What happens when a conversation outgrows the context: a scripted technician’s chat in a tiny context, with error, sliding window, cut-from-start and summary strategies, and real context sizes. Works offline |
+| Prompting | [`prompting/`](prompting/) | Six side-by-side prompt comparisons (specific, role, few-shot, JSON, step by step, facts) with example replies and automatic checks; run them on a llama.cpp or Ollama server |
 | Chat | [`chat/`](chat/) | Chat from a phone with a model served by llama.cpp or Ollama on a PC or Jetson on the same network. Shows tokens per second, time to first token, context used, token probabilities with the top alternatives, thinking from reasoning models, the raw JSON request and response, and setup steps for each kind of server |
 
 ## The book

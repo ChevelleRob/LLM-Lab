@@ -60,6 +60,12 @@ Each item says where it appears: tool → tab or page.
 - [ ] **Trained context:** Llama 3.1 128K; Qwen3 32K to 128K. *Book ch. 6*
 - [ ] **A manual page is about 400–600 tokens.** *Book ch. 6 → What fills the context*
 
+## Prompting
+
+- [ ] **`response_format: {"type": "json_object"}`** is accepted by llama-server and Ollama’s `/v1/chat/completions` and makes them return only valid JSON; both also accept a JSON schema. *Prompting → lesson 4; Book ch. 7*
+- [ ] **The example replies** look like what an 8B Llama or Qwen model really gives. Run each lesson on a lab server and replace any that don’t. *Prompting → all lessons*
+- [ ] **Non-streaming replies** carry `usage.prompt_tokens` and `usage.completion_tokens` on both servers, and Qwen3 thinking comes back as `reasoning_content` (llama.cpp) or `reasoning` (Ollama) or inside `<think>` tags. *Prompting → live replies*
+
 ## Confirmed
 
 (none yet)
