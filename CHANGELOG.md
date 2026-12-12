@@ -5,6 +5,7 @@ Each tool has its own version number, shown in its header bar.
 
 ## Home page (`index.html`)
 
+- **v1.7** Added the RAG card; book card: v1.3
 - **v1.6** Added the Prompting card; book card: v1.2
 - **v1.5** Added the Context window card; book card: v1.1
 - **v1.4** New “The book” section with a card for the LLM Lab book; Chat, Tokens, Sampling and Memory & quantization cards updated to their new versions
@@ -37,6 +38,7 @@ Each tool has its own version number, shown in its header bar.
 
 ## Book (`book/`)
 
+- **v1.3** New chapter 8, RAG; chapter 1 lists the new tool; Glossary adds BM25, chunk, citation, cosine similarity, embedding, embedding model, fine-tuning, hybrid search, keyword search, overlap, vector and vector database, and a RAG meaning for top-k; PDFs rebuilt
 - **v1.2** New chapter 7, Prompting; chapter 1 lists the new tool; Glossary adds chain of thought, few-shot, zero-shot, grounding, JSON, prompting, reasoning model and structured output; PDFs rebuilt
 - **v1.1** New chapter 6, Context window; chapter 1 lists the new tool; Glossary adds hallucination, RAG, sliding window and summary; PDFs rebuilt
 - **v1.0** First version: chapters 1–5 (Start here; Running a model on your network; Tokens; Sampling; Memory & quantization) and a Glossary, as Markdown files, with a reader page for phones (contents, chapter pages with Print, PDF and Markdown buttons, and the whole book on one page), and PDFs of each chapter and the whole book in `book/pdf/`
@@ -48,3 +50,7 @@ Each tool has its own version number, shown in its header bar.
 ## Prompting (`prompting/`)
 
 - **v1.0** First version: six lessons, each comparing prompt A with prompt B: be specific, give it a role (system prompt), show examples (few-shot), ask for JSON, step by step, and give it the facts. Example replies work anywhere; connect to a llama.cpp or Ollama server to run both prompts on a real model (editable, with tokens and time, thinking shown separately, and `response_format` for JSON). Every reply, example or live, gets an automatic check: length, lockout/tagout, exact label, valid JSON with the right keys, the right answer, or the value from the document
+
+## RAG (`rag/`)
+
+- **v1.0** First version: a made-up Line 2 maintenance binder of nine short documents (add your own by pasting or loading .txt files). Cut it into chunks with adjustable size and overlap, search with BM25 keywords (matched words highlighted) or by meaning with an embedding model on a llama.cpp or Ollama server, choose how many chunks to use, and see the prompt it builds with numbered sources and its size against the whole binder. Ask a chat model with and without the documents; answers are checked for citations or “I can’t find that”

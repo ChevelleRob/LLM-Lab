@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* Theme chosen with the header button (Auto / Light / Dark), shared by every LLM Lab page */try{var t=localStorage.getItem("ll-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>LLM Lab: RAG, answering from your own documents</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LLM Lab">
+<meta property="og:title" content="LLM Lab: RAG, answering from your own documents">
+<meta property="og:description" content="Retrieval-augmented generation step by step: cut documents into chunks, search them by keyword or by meaning, build the prompt, and get an answer that cites its sources.">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#E2E4DF; --surface:#F3F4F1; --surface2:#E9EBE6; --ink:#1D272F; --muted:#56626C;
+  --line:#BCC1BA; --live:#178F4C; --amber:#B97C00; --red:#C13D2B; --panel:#2A3640; --onpanel:#EEF1F2;
+  --c1:#1F5FA8; --c1bg:#DCE7F5; --c2:#9A6400; --c2bg:#F6E7C8; --c3:#177A45; --c3bg:#D6EEDF; --redbg:#F6DAD5;
+  --sans:"Barlow", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#141A1F; --surface:#1D252C; --surface2:#242E36; --ink:#E5EAED; --muted:#9AA7B1;
+    --line:#34414B; --live:#3BD681; --amber:#E8B04A; --red:#F07A66; --panel:#0F1418; --onpanel:#E5EAED;
+    --c1:#8DB8F0; --c1bg:#1D3150; --c2:#E8B04A; --c2bg:#3A2E14; --c3:#5FD39A; --c3bg:#163626; --redbg:#4A211B;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#141A1F; --surface:#1D252C; --surface2:#242E36; --ink:#E5EAED; --muted:#9AA7B1;
+  --line:#34414B; --live:#3BD681; --amber:#E8B04A; --red:#F07A66; --panel:#0F1418; --onpanel:#E5EAED;
+  --c1:#8DB8F0; --c1bg:#1D3150; --c2:#E8B04A; --c2bg:#3A2E14; --c3:#5FD39A; --c3bg:#163626; --redbg:#4A211B;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px calc(48px + env(safe-area-inset-bottom,0px))}
+h2{font-size:21px;margin:24px 0 4px;font-weight:700}
+p{margin:6px 0}
+.muted{color:var(--muted)}
+.intro{margin-top:18px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:15px;font-weight:600;min-height:40px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--c1);border-color:var(--c1);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0F1418}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .btn.primary{color:#0F1418} }
+.btn:disabled{opacity:.5;cursor:default}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=url],input[type=number],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{resize:vertical}
+.row{display:flex;gap:8px;align-items:center}
+.row > input{flex:1;min-width:0}
+.slider{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-top:12px}
+.slider label{font-size:15px;font-weight:600}
+.slider output{font-family:var(--mono);font-size:14px;text-align:right}
+.slider input{grid-column:1 / -1;width:100%;accent-color:var(--c1);min-height:28px}
+.slider small{grid-column:1 / -1;color:var(--muted);font-size:14px}
+.check{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:15px}
+.check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--c1);flex:none}
+.note{border-radius:8px;padding:10px 12px;margin:10px 0;font-size:15px}
+.note.warn{background:var(--c2bg);border-left:4px solid var(--c2)}
+.note p{margin:4px 0}
+details.help{border:1.5px solid var(--line);border-radius:8px;margin:8px 0;background:var(--surface)}
+details.help summary{padding:10px 12px;font-weight:600;cursor:pointer}
+details.help > div{padding:0 12px 12px}
+details.help ul,details.help ol{padding-left:20px;margin:6px 0}
+details.help li{margin:4px 0}
+code,pre{font-family:var(--mono);font-size:13px}
+code{background:var(--surface2);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+
+header.top{background:var(--panel);color:var(--onpanel);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.top .inner{max-width:760px;margin:0 auto;padding:12px 16px 12px}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.01em}
+.brand h1 a{color:inherit;text-decoration:none;display:inline-flex;align-items:baseline;gap:5px;padding:4px 0}
+.brand h1 a::before{content:"\2039";opacity:.6;font-weight:600}
+.brand h1 a:hover{text-decoration:underline;text-underline-offset:3px}
+.brand span{font-size:14px;opacity:.75}
+.brand .ver{margin-left:auto;font-family:var(--mono);font-size:12px;opacity:.6}
+.themebtn{display:inline-flex;align-items:center;gap:5px;margin-left:10px;align-self:center;background:transparent;border:1.5px solid rgba(255,255,255,.28);color:var(--onpanel);border-radius:6px;padding:3px 8px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2}
+.themebtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media (max-width:420px){ .brand > span:not(.ver){order:5;flex-basis:100%} }
+@media (max-width:340px){ .brand{flex-wrap:nowrap} .brand h1{white-space:nowrap} .brand > span:not(.ver){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{background:var(--surface2);border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;min-height:36px}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--c1bg);border-color:var(--c1);color:var(--c1)}
+.step{display:flex;gap:10px;align-items:baseline}
+.step .n{font-family:var(--mono);font-size:14px;background:var(--panel);color:var(--onpanel);border-radius:6px;padding:1px 8px;flex:none}
+.srvbox{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;margin:12px 0}
+.srvbox summary{padding:10px 12px;font-weight:600;cursor:pointer;display:flex;gap:8px;align-items:center}
+.srvbox summary .dot{width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none}
+.srvbox summary .dot.ok{background:var(--live);box-shadow:0 0 6px var(--live)}
+.srvbox > div{padding:0 12px 12px}
+.srvstat{font-size:14px;color:var(--muted);margin-top:4px}
+.srvstat.ok{color:var(--live)} .srvstat.bad{color:var(--red)}
+.docs{display:grid;gap:6px;margin-top:6px}
+.doc{background:var(--surface);border:1.5px solid var(--line);border-radius:8px}
+.doc summary{padding:8px 10px;cursor:pointer;display:flex;gap:8px;align-items:baseline;font-size:15px}
+.doc summary b{flex:1;min-width:0}
+.doc summary small{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.doc .body{padding:0 10px 10px;font-size:14.5px;white-space:pre-wrap}
+.doc .x{background:none;border:none;color:var(--red);font-size:13px;font-weight:600;padding:0 4px}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chunkmap{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}
+.chunkmap span{height:16px;border-radius:3px;background:var(--line);min-width:6px}
+.chunkmap span.hit{background:var(--c1)}
+.res{display:grid;gap:8px;margin-top:8px}
+.hit{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
+.hit.top{border-color:var(--c1)}
+.hit .hh{display:flex;gap:8px;align-items:center;font-size:13.5px;font-weight:600;color:var(--muted)}
+.hit .hh .rank{font-family:var(--mono);background:var(--c1);color:#fff;border-radius:5px;padding:0 6px}
+:root[data-theme="dark"] .hit .hh .rank{color:#0F1418}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .hit .hh .rank{color:#0F1418} }
+.hit.out .hh .rank{background:var(--muted)}
+.hit .sbar{flex:1;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;max-width:140px}
+.hit .sbar span{display:block;height:100%;background:var(--c1)}
+.hit .sc{font-family:var(--mono);font-weight:500}
+.hit .tx{font-size:14.5px;margin-top:4px}
+.hit mark{background:var(--c2bg);color:inherit;border-radius:3px;padding:0 1px}
+.hit.out{opacity:.6}
+.vec{font-family:var(--mono);font-size:12.5px;color:var(--muted);background:var(--surface2);border-radius:8px;padding:6px 8px;margin-top:8px;overflow-wrap:anywhere}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;margin-top:4px}
+.seg button{background:var(--surface2);border:none;padding:6px 12px;font-size:14px;font-weight:600;color:var(--ink);min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--c1);color:#fff}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0F1418}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .seg button[aria-pressed="true"]{color:#0F1418} }
+.seg button:disabled{opacity:.45}
+pre.prompt{background:var(--surface2);border-radius:8px;padding:10px;white-space:pre-wrap;font-size:12.5px;max-height:18em;overflow:auto;margin-top:6px}
+.ans{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px}
+.ans .ah{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;font-weight:600;color:var(--muted)}
+.ans .txt{white-space:pre-wrap;margin-top:4px}
+.badge{display:inline-block;font-size:12.5px;font-weight:700;border-radius:6px;padding:2px 8px}
+.badge.ok{background:var(--c3bg);color:var(--c3)} .badge.bad{background:var(--redbg);color:var(--red)} .badge.warn{background:var(--c2bg);color:var(--c2)}
+.note.info{background:var(--c1bg);border-left:4px solid var(--c1)}
+.booklink{display:flex;align-items:center;gap:10px;margin:18px 0 0;padding:12px 14px;background:var(--c1bg);border-radius:10px;color:var(--c1);font-weight:600;text-decoration:none}
+.booklink:hover{text-decoration:underline}
+.booklink svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="inner">
+    <div class="brand"><h1><a href="../">LLM Lab</a></h1><span>RAG: answering from your own documents</span><span class="ver">v1.0</span><button class="themebtn" id="themeBtn" type="button"></button></div>
+  </div>
+</header>
+<main class="wrap">
+  <p class="intro">A model doesn’t know your plant’s manuals, and they’re far too big to paste into every prompt. <b>RAG</b> (retrieval-augmented generation) searches your documents for the few pieces that answer the question, puts only those in the prompt, and has the model answer from them.</p>
+
+  <details class="srvbox" id="srvbox">
+    <summary><span class="dot" id="dot"></span><span id="srvSum">Connect a server for meaning search and answers (optional)</span></summary>
+    <div>
+      <div id="mixed" class="note warn" hidden><p><b>Connecting only works from a copy of this page hosted on your network.</b> Browsers block the secure website from calling a plain <code>http://</code> address. Keyword search and building the prompt work anywhere.</p></div>
+      <label class="f" for="url">Chat server</label>
+      <div class="row"><input type="url" id="url" placeholder="http://192.168.1.50:11434" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn primary" type="button" id="go">Connect</button></div>
+      <div class="srvstat" id="stat"></div>
+      <label class="f" for="model">Chat model</label>
+      <select id="model"><option value="">(connect to list the models)</option></select>
+      <label class="f" for="eurl">Embedding server (often the same; for llama.cpp, a second llama-server started with <code>--embeddings</code>)</label>
+      <div class="row"><input type="url" id="eurl" placeholder="same as the chat server" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn" type="button" id="ego">Connect</button></div>
+      <div class="srvstat" id="estat"></div>
+      <label class="f" for="emodel">Embedding model</label>
+      <select id="emodel"><option value="">(connect to list the models)</option></select>
+      <p class="muted" style="font-size:14px">With Ollama: <code>ollama pull nomic-embed-text</code> gets a small embedding model.</p>
+    </div>
+  </details>
+
+  <h2 class="step"><span class="n">1</span>Documents</h2>
+  <p class="muted" style="margin-top:0">The Line 2 maintenance binder (made up for this lab). Add your own to try it on real ones.</p>
+  <div class="docs" id="docs"></div>
+  <div class="addrow">
+    <button class="btn" type="button" id="addBtn">Paste a document</button>
+    <label class="btn" style="cursor:pointer">Load a .txt file<input type="file" id="file" accept=".txt,.md,text/plain" hidden multiple></label>
+    <button class="btn" type="button" id="resetDocs">Back to the binder</button>
+  </div>
+  <div id="addBox" hidden>
+    <label class="f" for="newT">Title</label><input type="text" id="newT" placeholder="Line 5 wrapper manual, section 3">
+    <label class="f" for="newB">Text</label><textarea id="newB" rows="5"></textarea>
+    <div class="addrow"><button class="btn primary" type="button" id="saveDoc">Add it</button></div>
+  </div>
+
+  <h2 class="step"><span class="n">2</span>Cut them into chunks</h2>
+  <div class="slider">
+    <label for="csize">Chunk size</label><output id="csizeO"></output>
+    <input type="range" id="csize" min="30" max="200" step="10">
+    <small>Small chunks find precise facts but lose the surrounding sense; big ones keep context but bring in more that doesn’t matter.</small>
+  </div>
+  <div class="slider">
+    <label for="cover">Overlap</label><output id="coverO"></output>
+    <input type="range" id="cover" min="0" max="2" step="1">
+    <small>Repeat the last sentences of a chunk at the start of the next, so a fact split across the boundary isn’t lost.</small>
+  </div>
+  <p id="chunkInfo" class="muted" style="font-size:14px"></p>
+  <div class="chunkmap" id="chunkmap" aria-hidden="true"></div>
+
+  <h2 class="step"><span class="n">3</span>Ask, and search</h2>
+  <label class="f" for="q">Question</label>
+  <div class="row"><input type="text" id="q"></div>
+  <div class="chips" id="qs"></div>
+  <label class="f">Search by</label>
+  <div class="seg" role="group" aria-label="Search method"><button type="button" id="mKey">Keywords</button><button type="button" id="mSem">Meaning (embeddings)</button></div>
+  <div class="slider">
+    <label for="topk">Chunks to use</label><output id="topkO"></output>
+    <input type="range" id="topk" min="1" max="6" step="1">
+  </div>
+  <div id="semNote" class="srvstat"></div>
+  <div id="vec"></div>
+  <div class="res" id="res"></div>
+
+  <h2 class="step"><span class="n">4</span>The prompt</h2>
+  <p class="muted" style="margin-top:0">The best chunks, numbered so the model can cite them, plus rules and the question. <span id="ptok"></span></p>
+  <pre class="prompt" id="prompt"></pre>
+  <div class="addrow"><button class="btn" type="button" id="copy">Copy the prompt</button><span class="muted" style="font-size:14px;align-self:center" id="copyNote">Paste it into Chat to try it there.</span></div>
+
+  <h2 class="step"><span class="n">5</span>The answer</h2>
+  <div class="addrow">
+    <button class="btn primary" type="button" id="askWith">Ask with the documents</button>
+    <button class="btn" type="button" id="askWithout">Ask without them</button>
+  </div>
+  <div id="answers"></div>
+
+  <h2>What to notice</h2>
+  <details class="help"><summary>Keywords vs. meaning</summary><div><p>Keyword search finds chunks that share words with the question. It’s fast and exact, great for part numbers and alarm codes, but misses a chunk that says “overheating” when you asked about “too hot”. Embeddings turn text into lists of numbers where similar meanings land close together, so they find the right chunk even with different words. Real systems often use both.</p></div></details>
+  <details class="help"><summary>Bad search, bad answer</summary><div><p>The model can only answer from the chunks it’s given. If search picks the wrong ones, the answer is wrong or “I can’t find that”, however good the model is. When RAG gives a bad answer, look at the chunks first.</p></div></details>
+  <details class="help"><summary>Citations let you check</summary><div><p>Numbering the chunks and asking for <code>[2]</code>-style citations means every fact can be traced to a page in the binder. That matters for anything safety-related.</p></div></details>
+  <details class="help"><summary>When the words don’t match</summary><div><p>Try the VFD question with keywords. The binder calls it a “drive” and says to “wait 5 minutes”, so keyword search grabs the wrong chunks. Meaning search, with a real embedding model, should find the lockout sheet.</p></div></details>
+  <details class="help"><summary>“I can’t find that” is a good answer</summary><div><p>Try the fuse size question: it isn’t in the binder. A good RAG system says so instead of guessing.</p></div></details>
+  <details class="help"><summary>How real systems store it</summary><div><p>Real systems embed every chunk once, ahead of time, and keep the numbers in a <b>vector database</b> so searching millions of chunks takes milliseconds. Here everything is redone in your browser as you change it.</p></div></details>
+  <a class="booklink" href="../book/?c=08-rag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1.5 5.5-1.5 8 0v15c-2.5-1.5-5-1.5-8 0z"/><path d="M20 5c-3-1.5-5.5-1.5-8 0v15c2.5-1.5 5-1.5 8 0z"/></svg><span>Read more in the LLM Lab book: the RAG chapter, to print or download</span></a>
+</main>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id) };
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c] }) }
+
+  var BINDER = [
+    { t:"Infeed drive: maintenance sheet", b:"Line 2 infeed conveyor drive, model VX-500. Power terminals L1, L2, L3, T1, T2 and T3: tighten to 2.5 N·m (22 lb·in). Control terminals: 0.5 N·m (4.4 lb·in). Check terminal torque once a year with power locked out. The drive is set for a 5 HP, 480 V, 7.6 A motor. Acceleration time is 3 seconds and deceleration time is 2 seconds. Keep a copy of the parameters in the maintenance file and save a new copy after any change." },
+    { t:"Infeed drive: fault guide", b:"F0004, heat sink overtemperature: the drive is too hot. Check that the cooling fans run, clean the air filters, and make sure the cabinet is below 40 °C. F0012, overcurrent: the output current went above the limit, often from a jammed conveyor, a shorted motor lead, or acceleration that is too fast. Lock out, check the motor leads with a megohmmeter, and turn the conveyor by hand to make sure it is free. F0021, DC bus overvoltage: the motor was stopped too quickly. Increase the deceleration time or check the braking resistor. F0030, ground fault: current is leaking to ground, usually from moisture or damaged cable insulation." },
+    { t:"Motor troubleshooting", b:"If a motor runs hot or smells of burnt varnish, check the load current against the nameplate full-load amps, then measure the voltage on all three phases: an imbalance of more than 2 percent makes a motor overheat. Make sure the fan cover is not blocked and the cooling fins are clean. Listen for bearing noise, and check that the motor is not starting too many times an hour. Motor overheating that is ignored will break down the winding insulation and lead to a ground fault." },
+    { t:"Preventive maintenance schedule", b:"Daily: walk the line, listen for unusual noise, and check the HMI for active alarms. Weekly: check belt tracking and tension on all conveyors. Monthly: clean the drive cooling fans and cabinet air filters, and check that cabinet fans run. Every 500 running hours: grease the conveyor head and tail shaft bearings with two pumps of NLGI 2 grease. Every year: check terminal torque on drives and contactors, megger the conveyor motors, and test the emergency stop circuits." },
+    { t:"Lockout/tagout: Line 2 conveyor", b:"Before any work on the Line 2 infeed conveyor, notify the operator and stop the line with the normal stop button. Lock out the main disconnect in MCC-2, bucket 4, and the pneumatic dump valve DV-21. Try the start button to verify the conveyor will not start, then measure for zero voltage at the drive input terminals with a meter you have tested on a known live source. Wait 5 minutes for the drive DC bus to discharge before touching the drive. Every person working on the line applies their own lock." },
+    { t:"HMI alarm list", b:"Alarm 210, infeed motor overload: the overload relay or the drive tripped. Alarm 214, infeed photo-eye blocked for more than 10 seconds: clear the jam and check that the photo-eye lens is clean. Alarm 215, outfeed full: the downstream machine is not taking product. Alarm 220, guard door open: close the guard; the line will not restart until the guard switch is made and the reset button is pressed. Alarm 231, low air pressure: the supply is below 80 psi." },
+    { t:"Conveyor specification", b:"The Line 2 infeed conveyor is 300 feet long and runs at 45 feet per minute. It has two inspection stops of 30 seconds each. The belt is 24 inches wide. It is driven by a 5 HP, 480 V, three-phase motor through a 20:1 gearbox. The head shaft bearings are 1-15/16 inch pillow blocks." },
+    { t:"Spare parts list", b:"24 VDC power supply, 10 A: part PS-24-10, stores bin C-14. Drive cooling fan: part FAN-VX5, bin C-15. Motor contactor, 25 A, 120 V coil: part CT-25-120, bin D-02. Infeed photo-eye: part PE-200, bin D-07. Head shaft bearing, 1-15/16 inch pillow block: part BRG-115, bin F-03. Keep at least one of each in stock and reorder when the last one is used." },
+    { t:"Arc flash labels", b:"Panel CP-7 and MCC-2 are labeled arc flash PPE category 2: an arc-rated shirt and pants or coverall of at least 8 cal/cm², arc-rated face shield and balaclava or hood, hard hat, safety glasses, hearing protection, leather gloves with voltage-rated rubber gloves, and leather footwear. Only qualified persons may open these panels while energized, and only with an energized work permit." }
+  ];
+  var QUESTIONS = [
+    "What torque for the drive power terminals?",
+    "The motor is getting too hot. What should I check?",
+    "How often do we clean the drive fans?",
+    "What does alarm 214 mean?",
+    "Where do I lock out the infeed conveyor?",
+    "How long until it’s safe to put my hands on the VFD?",
+    "What size fuse does the infeed drive use?"
+  ];
+  var STOP = {};
+  ("a an and are as at be but by can do does for from how i if in into is it its of on or our should so than that the their then there these this to too up was we what when where which who why will with you your me my get got any all each").split(" ").forEach(function(w){ STOP[w] = 1 });
+
+  /* ---------- State ---------- */
+  var KEY = "ll-rag", st = {};
+  try { st = JSON.parse(localStorage.getItem("ll-chat") || "{}") } catch(e){}
+  var P = { csize:80, cover:1, topk:3, method:"key", q:QUESTIONS[1], eurl:"", emodel:"", docs:null };
+  try { Object.assign(P, JSON.parse(localStorage.getItem(KEY) || "{}")) } catch(e){}
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(P)) } catch(e){} }
+  function docs(){ return P.docs || BINDER }
+
+  /* ---------- 1. Documents ---------- */
+  function drawDocs(){
+    $("docs").innerHTML = docs().map(function(d, i){
+      var w = (d.b.match(/\S+/g) || []).length;
+      return '<details class="doc"><summary><b>' + esc(d.t) + '</b><small>' + w + ' words</small>' + (P.docs ? '<button class="x" type="button" data-del="' + i + '">Remove</button>' : '') + '</summary><div class="body">' + esc(d.b) + '</div></details>';
+    }).join("");
+  }
+  $("docs").addEventListener("click", function(e){
+    var x = e.target.closest("[data-del]"); if(!x) return;
+    e.preventDefault(); P.docs.splice(+x.getAttribute("data-del"), 1); if(!P.docs.length) P.docs = null; save(); all();
+  });
+  function addDoc(t, b){ if(!b.trim()) return; P.docs = (P.docs || BINDER.slice()).concat([{ t:t.trim() || "My document", b:b.trim() }]); save(); all(); }
+  $("addBtn").onclick = function(){ $("addBox").hidden = !$("addBox").hidden };
+  $("saveDoc").onclick = function(){ addDoc($("newT").value, $("newB").value); $("newT").value = ""; $("newB").value = ""; $("addBox").hidden = true; };
+  $("file").addEventListener("change", function(){
+    Array.prototype.forEach.call(this.files, function(f){ var r = new FileReader(); r.onload = function(){ addDoc(f.name.replace(/\.\w+$/, ""), String(r.result).slice(0, 200000)) }; r.readAsText(f); });
+    this.value = "";
+  });
+  $("resetDocs").onclick = function(){ P.docs = null; save(); all(); };
+
+  /* ---------- 2. Chunks ---------- */
+  var chunks = [];
+  function sentences(t){ return t.replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+(?=[A-Z0-9])/) }
+  function makeChunks(){
+    chunks = [];
+    docs().forEach(function(d, di){
+      var ss = sentences(d.b).map(function(s){ return s.trim() }).filter(Boolean), i = 0;
+      while(i < ss.length){
+        var take = [], n = 0, j = i;
+        while(j < ss.length && (n === 0 || n + ss[j].split(" ").length <= P.csize)){ take.push(ss[j]); n += ss[j].split(" ").length; j++; }
+        chunks.push({ doc:di, title:d.t, text:take.join(" "), words:n });
+        if(j >= ss.length) break;
+        i = Math.max(i + 1, j - P.cover);
+      }
+    });
+    chunks.forEach(function(c, k){ c.id = k });
+  }
+
+  /* ---------- 3. Search ---------- */
+  function stem(w){ return w.length > 4 ? w.replace(/(ing|ed|es|s)$/, "") : w }
+  function terms(t){ return (t.toLowerCase().match(/[a-z0-9]+(?:[-.][a-z0-9]+)*/g) || []).filter(function(w){ return !STOP[w] }).map(stem) }
+  /* BM25: the standard keyword-ranking formula */
+  function bm25(q){
+    var k1 = 1.2, b = 0.75, N = chunks.length, df = {}, avg = 0;
+    var toks = chunks.map(function(c){ var t = terms(c.title + " " + c.text); avg += t.length; var seen = {}; t.forEach(function(w){ if(!seen[w]){ seen[w] = 1; df[w] = (df[w] || 0) + 1 } }); return t });
+    avg /= N || 1;
+    var qt = terms(q).filter(function(w, i, a){ return a.indexOf(w) === i });
+    return chunks.map(function(c, i){
+      var s = 0, tf = {};
+      toks[i].forEach(function(w){ tf[w] = (tf[w] || 0) + 1 });
+      qt.forEach(function(w){ if(!tf[w]) return; var idf = Math.log(1 + (N - df[w] + .5) / (df[w] + .5)); s += idf * tf[w] * (k1 + 1) / (tf[w] + k1 * (1 - b + b * toks[i].length / avg)); });
+      return { c:c, score:s, matched:qt };
+    }).sort(function(a, b){ return b.score - a.score });
+  }
+  var embCache = {}, qVec = null, lastSem = null, semBusy = false;
+  function cos(a, b){ var d = 0, x = 0, y = 0; for(var i = 0; i < a.length; i++){ d += a[i] * b[i]; x += a[i] * a[i]; y += b[i] * b[i]; } return d / Math.sqrt(x * y || 1) }
+  function embed(texts){
+    var body = { input:texts }; if(P.emodel) body.model = P.emodel;
+    return fetch(ebase() + "/v1/embeddings", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) })
+      .then(function(r){ return r.text().then(function(t){ if(!r.ok) throw new Error("HTTP " + r.status + ": " + t.slice(0, 160)); return JSON.parse(t) }) })
+      .then(function(j){ var d = (j.data || []).slice().sort(function(a, b){ return a.index - b.index }); return d.map(function(x){ return x.embedding }) });
+  }
+  function semSearch(){
+    if(!esrv.ok){ $("semNote").textContent = "Meaning search needs an embedding model: connect one above."; $("semNote").className = "srvstat bad"; return Promise.resolve(null) }
+    var key = P.emodel + "|", need = chunks.filter(function(c){ return !embCache[key + c.title + "|" + c.text] });
+    semBusy = true; $("semNote").textContent = need.length ? "Turning " + need.length + " chunks into numbers…" : "Searching…"; $("semNote").className = "srvstat";
+    var batches = [], B = 32;
+    for(var i = 0; i < need.length; i += B) batches.push(need.slice(i, i + B));
+    return batches.reduce(function(p, bt){ return p.then(function(){ return embed(bt.map(function(c){ return c.title + ". " + c.text })).then(function(vs){ bt.forEach(function(c, k){ embCache[key + c.title + "|" + c.text] = vs[k] }) }) }) }, Promise.resolve())
+      .then(function(){ return embed([P.q]) }).then(function(v){
+        qVec = v[0]; semBusy = false;
+        $("semNote").textContent = ""; $("semNote").className = "srvstat";
+        return chunks.map(function(c){ return { c:c, score:cos(qVec, embCache[key + c.title + "|" + c.text]) } }).sort(function(a, b){ return b.score - a.score });
+      }).catch(function(e){ semBusy = false; $("semNote").textContent = "Embedding failed: " + e.message + ". Is it an embedding model (and for llama.cpp, started with --embeddings)?"; $("semNote").className = "srvstat bad"; return null; });
+  }
+  function highlight(text, qt){
+    if(!qt || !qt.length) return esc(text);
+    return esc(text).replace(/[A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)*/g, function(w){ return qt.indexOf(stem(w.toLowerCase())) >= 0 && !STOP[w.toLowerCase()] ? "<mark>" + w + "</mark>" : w });
+  }
+  var ranked = [];
+  function drawResults(){
+    var top = ranked.slice(0, Math.max(P.topk + 2, 5)), max = ranked.length ? Math.max(ranked[0].score, 1e-9) : 1;
+    $("res").innerHTML = top.map(function(r, i){
+      var used = i < P.topk;
+      return '<div class="hit' + (used ? " top" : " out") + '"><div class="hh"><span class="rank">' + (used ? "[" + (i + 1) + "]" : "#" + (i + 1)) + '</span><span>' + esc(r.c.title) + '</span>' +
+        '<span class="sbar"><span style="width:' + Math.max(2, r.score / max * 100) + '%"></span></span><span class="sc">' + r.score.toFixed(P.method === "sem" ? 3 : 2) + '</span></div>' +
+        '<div class="tx">' + highlight(r.c.text, P.method === "key" ? r.matched : null) + '</div>' + (used ? '' : '<div class="muted" style="font-size:12.5px">not used: below the top ' + P.topk + '</div>') + '</div>';
+    }).join("") || '<p class="muted">No chunks.</p>';
+    if(P.method === "key" && ranked.length && ranked[0].score === 0) $("res").insertAdjacentHTML("afterbegin", '<div class="note warn"><p>No chunk shares a word with the question, so keyword search has nothing to go on. Try different words, or search by meaning.</p></div>');
+    var hits = {}; ranked.slice(0, P.topk).forEach(function(r){ hits[r.c.id] = 1 });
+    $("chunkmap").innerHTML = chunks.map(function(c){ return '<span class="' + (hits[c.id] ? "hit" : "") + '" style="width:' + Math.max(6, c.words / 3) + 'px" title="' + esc(c.title) + '"></span>' }).join("");
+    $("vec").innerHTML = P.method === "sem" && qVec ? '<div class="vec">Your question as numbers: ' + qVec.length + ' of them, starting [' + qVec.slice(0, 6).map(function(x){ return x.toFixed(3) }).join(", ") + ', …]. Each chunk gets a list like this too; the closest lists win.</div>' : "";
+    drawPrompt();
+  }
+  var searchSeq = 0;
+  function search(){
+    var my = ++searchSeq;
+    if(P.method === "key"){ ranked = bm25(P.q); drawResults(); return; }
+    semSearch().then(function(r){ if(my !== searchSeq) return; if(r){ ranked = r; } else { ranked = []; } drawResults(); });
+  }
+
+  /* ---------- 4. Prompt ---------- */
+  var SYS = "Answer the question using only the numbered documents below. After each fact, cite the document number in brackets, like [2]. If the answer isn't in the documents, say \"I can't find that in the documents.\"";
+  function context(){ return ranked.slice(0, P.topk).map(function(r, i){ return "[" + (i + 1) + "] " + r.c.title + ": " + r.c.text }).join("\n\n") }
+  function systemPrompt(){ return SYS + "\n\nDocuments:\n" + context() }
+  function drawPrompt(){
+    var sys = systemPrompt();
+    $("prompt").textContent = "SYSTEM:\n" + sys + "\n\nUSER:\n" + P.q;
+    $("ptok").textContent = "About " + Math.ceil((sys.length + P.q.length) / 4) + " tokens, out of " + Math.ceil(docs().reduce(function(n, d){ return n + d.b.length }, 0) / 4).toLocaleString() + " for the whole binder.";
+  }
+  $("copy").onclick = function(){
+    var t = $("prompt").textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ $("copyNote").textContent = "Copied. In Chat, put the SYSTEM part in Settings → System prompt and send the USER part." },
+      function(){ var r = document.createRange(); r.selectNodeContents($("prompt")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); $("copyNote").textContent = "Selected: copy it with your device’s Copy."; });
+  };
+
+  /* ---------- 5. Answer ---------- */
+  var answers = [];
+  function splitThink(text){ var m = /^\s*<think>([\s\S]*?)(<\/think>|$)([\s\S]*)$/.exec(text || ""); return m ? m[3].trim() : (text || "").trim() }
+  function ask(withDocs){
+    if(!srv.ok){ answers.unshift({ err:"Connect a chat server above to get an answer, or copy the prompt into Chat." }); drawAnswers(); return; }
+    var msgs = withDocs ? [{ role:"system", content:systemPrompt() }, { role:"user", content:P.q }] : [{ role:"user", content:P.q }];
+    var a = { withDocs:withDocs, q:P.q, pending:true }; answers.unshift(a); drawAnswers();
+    var body = { messages:msgs, temperature:0.2, max_tokens:2048, stream:false }; if(srv.model) body.model = srv.model;
+    var t0 = performance.now();
+    fetch(base() + "/v1/chat/completions", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body) })
+      .then(function(r){ return r.text().then(function(t){ if(!r.ok) throw new Error("HTTP " + r.status + ": " + t.slice(0, 200)); return JSON.parse(t) }) })
+      .then(function(j){ a.text = splitThink((((j.choices || [])[0] || {}).message || {}).content); a.usage = j.usage || {}; a.secs = (performance.now() - t0) / 1000; },
+        function(e){ a.err = e.message })
+      .then(function(){ a.pending = false; drawAnswers(); });
+  }
+  function check(a){
+    if(/can.?t find that|not in the documents|isn.?t in the documents/i.test(a.text)) return ["ok","says it can’t find it"];
+    if(a.withDocs) return /\[\d\]/.test(a.text) ? ["ok","cites its sources"] : ["warn","no citations"];
+    return ["warn","no documents: from memory, can’t be checked"];
+  }
+  function drawAnswers(){
+    $("answers").innerHTML = answers.slice(0, 6).map(function(a){
+      if(a.err && !a.q) return '<div class="ans"><div class="txt muted">' + esc(a.err) + '</div></div>';
+      var head = '<div class="ah"><span>' + (a.withDocs ? "With the documents" : "Without them") + '</span>';
+      if(a.pending) return '<div class="ans">' + head + '</div><div class="txt muted">Waiting for the model…</div></div>';
+      if(a.err) return '<div class="ans">' + head + '</div><div class="txt" style="color:var(--red)">' + esc(a.err) + '</div></div>';
+      var c = check(a), meta = [];
+      if(a.usage.prompt_tokens) meta.push(a.usage.prompt_tokens + " tokens in");
+      meta.push(a.secs.toFixed(1) + " s");
+      return '<div class="ans">' + head + '<span class="badge ' + c[0] + '">' + c[1] + '</span><span style="font-family:var(--mono);font-weight:500">' + esc(meta.join(" · ")) + '</span></div><div class="muted" style="font-size:13.5px;margin-top:2px">Q: ' + esc(a.q) + '</div><div class="txt">' + esc(a.text) + '</div></div>';
+    }).join("");
+  }
+  $("askWith").onclick = function(){ ask(true) };
+  $("askWithout").onclick = function(){ ask(false) };
+
+  /* ---------- Servers ---------- */
+  var srv = { url:st.url || (location.protocol === "http:" ? location.origin : ""), ok:false, model:st.model || "" };
+  var esrv = { ok:false };
+  function base(){ return (srv.url || "").replace(/\/+$/,"").replace(/\/v1$/,"") }
+  function ebase(){ return ((P.eurl || srv.url) || "").replace(/\/+$/,"").replace(/\/v1$/,"") }
+  function isMixed(u){ return location.protocol === "https:" && /^http:/i.test(u || "") }
+  $("mixed").hidden = location.protocol !== "https:";
+  $("url").value = srv.url; $("eurl").value = P.eurl;
+  function listModels(u){
+    var c = new AbortController(), t = setTimeout(function(){ c.abort() }, 6000);
+    return fetch(u + "/v1/models", { signal:c.signal }).then(function(r){ clearTimeout(t); if(!r.ok) throw new Error("HTTP " + r.status); return r.json() })
+      .then(function(j){ return (j.data || []).map(function(m){ return m.id }).filter(Boolean) }, function(e){ clearTimeout(t); throw e.name === "AbortError" ? new Error("timed out") : e });
+  }
+  function fill(sel, ids, cur, prefer){
+    sel.innerHTML = ""; (ids.length ? ids : [""]).forEach(function(id){ var o = document.createElement("option"); o.value = id; o.textContent = id || "(default)"; sel.appendChild(o) });
+    if(cur && ids.indexOf(cur) >= 0) sel.value = cur; else { var p = ids.filter(prefer || function(){ return false })[0]; if(p) sel.value = p; }
+    return sel.value;
+  }
+  function sum(){
+    $("dot").className = "dot" + (srv.ok ? " ok" : "");
+    $("srvSum").textContent = srv.ok ? "Chat: " + (srv.model || "connected") + (esrv.ok ? " · Embeddings: " + (P.emodel || "connected") : "") : "Connect a server for meaning search and answers (optional)";
+    $("mSem").title = esrv.ok ? "" : "Connect an embedding model first";
+  }
+  function connect(){
+    srv.url = $("url").value.trim(); if(srv.url && !/^https?:\/\//i.test(srv.url)){ srv.url = "http://" + srv.url; $("url").value = srv.url; }
+    st.url = srv.url; try { localStorage.setItem("ll-chat", JSON.stringify(st)) } catch(e){}
+    srv.ok = false; sum();
+    if(!srv.url || isMixed(srv.url)){ $("stat").textContent = srv.url ? "Blocked by the browser: see the yellow note." : ""; $("stat").className = "srvstat bad"; return; }
+    $("stat").textContent = "Connecting…"; $("stat").className = "srvstat";
+    listModels(base()).then(function(ids){
+      srv.model = fill($("model"), ids.filter(function(i){ return !/embed/i.test(i) }).concat(ids.filter(function(i){ return /embed/i.test(i) })), srv.model);
+      srv.ok = true; $("stat").textContent = "Connected."; $("stat").className = "srvstat ok"; sum();
+      if(!P.eurl) econnect();
+    }, function(e){ $("stat").textContent = "Couldn’t reach " + srv.url + " (" + e.message + ")."; $("stat").className = "srvstat bad"; });
+  }
+  function econnect(){
+    P.eurl = $("eurl").value.trim(); if(P.eurl && !/^https?:\/\//i.test(P.eurl)){ P.eurl = "http://" + P.eurl; $("eurl").value = P.eurl; } save();
+    esrv.ok = false; sum();
+    var u = ebase(); if(!u || isMixed(u)) return;
+    $("estat").textContent = "Connecting…"; $("estat").className = "srvstat";
+    listModels(u).then(function(ids){
+      P.emodel = fill($("emodel"), ids, P.emodel, function(i){ return /embed|bge|e5|minilm|gte/i.test(i) }); save();
+      esrv.ok = true; sum();
+      var looks = /embed|bge|e5|minilm|gte/i.test(P.emodel);
+      $("estat").textContent = looks ? "Connected." : "Connected, but “" + P.emodel + "” may not be an embedding model. Pick one, or pull one (Ollama: nomic-embed-text)."; $("estat").className = "srvstat " + (looks ? "ok" : "bad");
+      if(P.method === "sem") search();
+    }, function(e){ $("estat").textContent = "Couldn’t reach " + u + " (" + e.message + ")."; $("estat").className = "srvstat bad"; });
+  }
+  $("go").onclick = connect; $("ego").onclick = econnect;
+  $("model").addEventListener("change", function(){ srv.model = this.value; st.model = srv.model; try { localStorage.setItem("ll-chat", JSON.stringify(st)) } catch(e){} sum(); });
+  $("emodel").addEventListener("change", function(){ P.emodel = this.value; save(); sum(); if(P.method === "sem") search(); });
+
+  /* ---------- Controls ---------- */
+  QUESTIONS.forEach(function(q){ var b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = q; b.onclick = function(){ P.q = q; $("q").value = q; save(); search(); }; $("qs").appendChild(b); });
+  $("q").value = P.q;
+  var qt = null;
+  $("q").addEventListener("input", function(){ P.q = this.value; save(); clearTimeout(qt); qt = setTimeout(search, P.method === "sem" ? 700 : 150); });
+  $("csize").value = P.csize; $("cover").value = P.cover; $("topk").value = P.topk;
+  function showSliders(){ $("csizeO").textContent = "up to " + P.csize + " words"; $("coverO").textContent = P.cover === 0 ? "none" : P.cover + " sentence" + (P.cover > 1 ? "s" : ""); $("topkO").textContent = "top " + P.topk; }
+  $("csize").addEventListener("input", function(){ P.csize = +this.value; save(); all(); });
+  $("cover").addEventListener("input", function(){ P.cover = +this.value; save(); all(); });
+  $("topk").addEventListener("input", function(){ P.topk = +this.value; save(); showSliders(); drawResults(); });
+  function seg(){ $("mKey").setAttribute("aria-pressed", P.method === "key" ? "true" : "false"); $("mSem").setAttribute("aria-pressed", P.method === "sem" ? "true" : "false"); }
+  $("mKey").onclick = function(){ P.method = "key"; save(); seg(); $("semNote").textContent = ""; search(); };
+  $("mSem").onclick = function(){ P.method = "sem"; save(); seg(); if(!esrv.ok){ $("srvbox").open = true; } search(); };
+
+  function all(){
+    drawDocs(); makeChunks(); showSliders(); seg();
+    var words = chunks.reduce(function(n, c){ return n + c.words }, 0);
+    $("chunkInfo").textContent = docs().length + " documents → " + chunks.length + " chunks, " + words.toLocaleString() + " words in all (overlap counted twice). The highlighted ones are used for the answer.";
+    search();
+  }
+  all(); sum(); drawAnswers();
+  if(srv.url && !isMixed(srv.url)) connect();
+})();
+</script>
+<script>
+/* Theme button: cycles Auto (follow the device), Light and Dark; the choice is shared by every LLM Lab page */
+(function(){
+  var b=document.getElementById("themeBtn"); if(!b) return;
+  var ICON={auto:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>',
+    light:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    dark:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'};
+  var NAME={auto:"Auto",light:"Light",dark:"Dark"}, NEXT={auto:"light",light:"dark",dark:"auto"};
+  function get(){ try{ var t=localStorage.getItem("ll-theme"); return t==="light"||t==="dark"?t:"auto" }catch(e){ return "auto" } }
+  function apply(t){
+    if(t==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",t);
+    b.innerHTML=ICON[t]+"<span>"+NAME[t]+"</span>";
+    b.setAttribute("aria-label","Color theme: "+NAME[t]+". Change to "+NAME[NEXT[t]]);
+    b.title="Color theme: "+NAME[t]+(t==="auto"?" (follows this device)":"");
+  }
+  b.addEventListener("click",function(){ var t=NEXT[get()]; try{ if(t==="auto") localStorage.removeItem("ll-theme"); else localStorage.setItem("ll-theme",t) }catch(e){} apply(t); });
+  apply(get());
+})();
+</script>
+</body>
+</html>

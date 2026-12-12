@@ -6,15 +6,29 @@
 
 **Bandwidth (memory bandwidth)**: how many gigabytes per second a GPU or CPU can read from its memory. It sets how fast a model writes tokens.
 
+**BM25**: the standard formula for keyword search. It scores a chunk higher for rare words from the question, words it repeats, and being short.
+
 **Chain of thought**: having the model write out its steps before the answer, so each step helps the next. Reasoning models do it on their own.
 
 **Chat template**: the model's format for wrapping each message in special tokens before it reads the conversation.
 
+**Chunk**: a small piece of a document, often a paragraph, that RAG searches and puts in the prompt.
+
+**Citation**: a mark like [2] in an answer that points to the document a fact came from, so a person can check it.
+
 **Context (context window, context length)**: how many tokens the model can keep in mind at once, counting the system prompt, the whole conversation and the reply. The server sets it (`-c` in llama.cpp, `num_ctx` in Ollama).
+
+**Cosine similarity**: how close two vectors point in the same direction, from 1 (same meaning) down to 0 (unrelated). Used to compare embeddings.
+
+**Embedding**: a list of numbers (a vector) that stands for the meaning of a piece of text. Texts with similar meanings get similar embeddings.
+
+**Embedding model**: a small model that turns text into embeddings instead of writing text. Ollama’s `nomic-embed-text` is one.
 
 **Expert (mixture of experts, MoE)**: a model made of many smaller "expert" parts, where a router picks a few for each token. All must fit in memory, but only a few are used per token.
 
 **Few-shot**: showing the model a few examples of the input and the exact answer you want, before your real question. With no examples it's **zero-shot**.
+
+**Fine-tuning**: training a model further on your own examples. It changes how the model writes and behaves, but is a poor way to teach it facts.
 
 **GGUF**: the model file format used by llama.cpp and Ollama.
 
@@ -28,9 +42,13 @@
 
 **Hugging Face**: the main website for sharing models (`huggingface.co`).
 
+**Hybrid search**: using keyword search and meaning search together and combining the results.
+
 **Jetson**: Nvidia's small computers with a built-in GPU, for robots and edge devices. The AGX Xavier and AGX Orin share one pool of memory between the CPU and GPU.
 
 **JSON**: a standard text format for data, like `{"asset": "CP-7", "parts": ["PS-24-10"]}`, easy for programs to read.
+
+**Keyword search**: finding chunks that share words with the question. Fast and exact, but misses different words for the same thing.
 
 **KV cache**: the key and value numbers the model keeps for every token so far, in every layer. It grows with the context.
 
@@ -46,6 +64,8 @@
 
 **Ollama**: an easy-to-use program that downloads and runs models, built on llama.cpp.
 
+**Overlap (chunk overlap)**: repeating the end of one chunk at the start of the next, so a fact on the boundary isn’t split.
+
 **Parameter**: another word for a weight. "8B" means 8 billion parameters.
 
 **Prompt**: the text sent to the model: the system prompt plus the conversation.
@@ -54,7 +74,7 @@
 
 **Quantization**: storing each weight with fewer bits (like 4 instead of 16) so the model is smaller and faster, at a small cost in quality. Q4_K_M is the usual choice.
 
-**RAG (retrieval-augmented generation)**: searching documents for the few pieces that answer a question and adding only those to the prompt, instead of pasting whole documents.
+**RAG (retrieval-augmented generation)**: searching documents for the few pieces that answer a question and adding only those to the prompt, instead of pasting whole documents. See Chapter 8.
 
 **Reasoning model**: a model trained to "think" in writing before it answers, like Qwen3. It's slower but better at multi-step problems.
 
@@ -82,11 +102,15 @@
 
 **Tokens per second (tok/s)**: how fast a model writes.
 
-**Top-k**: a sampler setting that keeps only the k most likely tokens.
+**Top-k**: a sampler setting that keeps only the k most likely tokens. In RAG, the k best-scoring chunks that go into the prompt.
 
 **Top-p**: a sampler setting that keeps the most likely tokens until their chances add up to p.
 
 **Unified memory**: memory shared by the CPU and GPU, as on a Jetson.
+
+**Vector**: a list of numbers. An embedding is a vector.
+
+**Vector database**: a database that stores embeddings and quickly finds the ones closest to a question’s.
 
 **Vocabulary**: the full list of tokens a model knows. About 128,000 for Llama 3 and 152,000 for Qwen.
 

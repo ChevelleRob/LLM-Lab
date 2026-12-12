@@ -66,6 +66,12 @@ Each item says where it appears: tool → tab or page.
 - [ ] **The example replies** look like what an 8B Llama or Qwen model really gives. Run each lesson on a lab server and replace any that don’t. *Prompting → all lessons*
 - [ ] **Non-streaming replies** carry `usage.prompt_tokens` and `usage.completion_tokens` on both servers, and Qwen3 thinking comes back as `reasoning_content` (llama.cpp) or `reasoning` (Ollama) or inside `<think>` tags. *Prompting → live replies*
 
+## RAG
+
+- [ ] **`/v1/embeddings`** works on Ollama with `nomic-embed-text` (accepts a list in `input`, returns `data[].embedding` with `index`), and on llama-server started with `--embeddings` and an embedding model. Whether one llama-server can serve chat and embeddings at once, or needs a second instance. *RAG → meaning search; Book ch. 8*
+- [ ] **Embedding sizes** of 384 to 1,024 numbers, and embedding models under 1 GB (nomic-embed-text is 768 numbers, about 270 MB). *Book ch. 8*
+- [ ] **Meaning search finds the lockout sheet** for the VFD question with a real embedding model, and an 8B model answers the binder questions with citations and says “I can’t find that” for the fuse question. *RAG → step 3 and 5; Book ch. 8 → Try it*
+
 ## Confirmed
 
 (none yet)

@@ -31,6 +31,7 @@ Chapter 5 explains why the amount of memory decides which models you can run, an
 | [Memory & quantization](../memory/) | Whether a model fits on a GPU or Jetson, and how fast it will run | 5 |
 | [Context window](../context/) | What a model can keep in mind, and what it forgets when the conversation is too long | 6 |
 | [Prompting](../prompting/) | How the way you ask changes the answer: roles, examples, JSON, step by step, facts | 7 |
+| [RAG](../rag/) | Answering from your own documents: chunks, keyword and meaning search, citations | 8 |
 
 Every tool works on a phone. Sampling, Memory & quantization, Context window and part of Tokens work anywhere, even with no model running. Chat, and the real-model part of Tokens, need a model server on the lab network (Chapter 2).
 
