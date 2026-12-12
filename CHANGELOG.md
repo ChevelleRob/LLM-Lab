@@ -5,6 +5,7 @@ Each tool has its own version number, shown in its header bar.
 
 ## Home page (`index.html`)
 
+- **v1.3** Added the Memory & quantization card
 - **v1.2** Added the Tokens and Sampling cards; Chat card: v1.2
 - **v1.1** Chat card: v1.1
 - **v1.0** First version: home page with the Chat card, and More labs cards for PLC Lab and Electronics Lab
@@ -22,3 +23,7 @@ Each tool has its own version number, shown in its header bar.
 ## Sampling (`sampling/`)
 
 - **v1.0** First version: four sentences to finish with example next-token chances, from confident (“2 + 2 =”) to wide open (“Once upon a time”). Temperature, top-k, top-p and min-p sliders show which tokens are cut and how the chances change, with presets (Greedy, llama.cpp defaults, Ollama defaults, Focused, Wild) and the order each server applies them in. Pick one token or 100 at a time, with an optional fixed seed. Build a whole sentence token by token
+
+## Memory & quantization (`memory/`)
+
+- **v1.0** First version: pick a Llama or Qwen model (1B to 70B, including the Qwen3 30B-A3B mixture of experts, or your own numbers), a quantization from F16 to Q2_K, a context length from 2K to 256K and a KV cache type, then a GPU or Jetson. A bar shows weights, KV cache and working memory against what’s available, with an estimated speed and how it feels; a bar at the bottom of the screen keeps the result in view while you scroll. A table shows every quantization on your lab’s hardware (choose which). An analog-to-digital style picture shows what fewer bits does. Notes on bandwidth and speed, spilling to the CPU, unified memory on Jetsons, picking a quantization, mixture of experts, and setting the context in llama.cpp and Ollama

@@ -14,6 +14,7 @@ being developed and will be added soon.
 |------|--------|----------------|
 | Tokens | [`tokens/`](tokens/) | Text split into tokens, with counts and IDs: a toy tokenizer that works anywhere, and real Llama and Qwen tokenizers side by side from llama.cpp servers |
 | Sampling | [`sampling/`](sampling/) | Temperature, top-k, top-p and min-p on a chart of next-token chances, with single and 100-pick sampling, seeds, server presets and sentence building. Works offline |
+| Memory & quantization | [`memory/`](memory/) | Will a model fit, and how fast will it run: weights, KV cache and working memory for Llama and Qwen models at every quantization and context length, on 16 and 24 GB GPUs and Jetson Xavier and Orin. Works offline |
 | Chat | [`chat/`](chat/) | Chat from a phone with a model served by llama.cpp or Ollama on a PC or Jetson on the same network. Shows tokens per second, time to first token, context used, token probabilities with the top alternatives, thinking from reasoning models, the raw JSON request and response, and setup steps for each kind of server |
 
 ## Who it's for
@@ -37,7 +38,7 @@ Chat under **Settings → Set up a server**. In short:
   The phone opens `http://<Jetson address>:8080`.
 
 Tools that talk to a server find it by themselves the first time they're opened this way.
-Sampling and the toy tokenizer in Tokens work anywhere, including the live site.
+Sampling, Memory & quantization and the toy tokenizer in Tokens work anywhere, including the live site.
 
 ## What's new
 

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/* Theme chosen with the header button (Auto / Light / Dark), shared by every LLM Lab page */try{var t=localStorage.getItem("ll-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>LLM Lab: Memory & quantization, will it fit?</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LLM Lab">
+<meta property="og:title" content="LLM Lab: Memory & quantization, will it fit?">
+<meta property="og:description" content="Pick a model, a quantization and a context length and see if it fits on a 16 or 24 GB GPU, a Jetson Xavier or an Orin, and roughly how fast it will run.">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#E2E4DF; --surface:#F3F4F1; --surface2:#E9EBE6; --ink:#1D272F; --muted:#56626C;
+  --line:#BCC1BA; --live:#178F4C; --amber:#B97C00; --red:#C13D2B; --panel:#2A3640; --onpanel:#EEF1F2;
+  --c1:#1F5FA8; --c1bg:#DCE7F5; --c2:#9A6400; --c2bg:#F6E7C8; --c3:#177A45; --c3bg:#D6EEDF; --redbg:#F6DAD5;
+  --sans:"Barlow", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#141A1F; --surface:#1D252C; --surface2:#242E36; --ink:#E5EAED; --muted:#9AA7B1;
+    --line:#34414B; --live:#3BD681; --amber:#E8B04A; --red:#F07A66; --panel:#0F1418; --onpanel:#E5EAED;
+    --c1:#8DB8F0; --c1bg:#1D3150; --c2:#E8B04A; --c2bg:#3A2E14; --c3:#5FD39A; --c3bg:#163626; --redbg:#4A211B;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#141A1F; --surface:#1D252C; --surface2:#242E36; --ink:#E5EAED; --muted:#9AA7B1;
+  --line:#34414B; --live:#3BD681; --amber:#E8B04A; --red:#F07A66; --panel:#0F1418; --onpanel:#E5EAED;
+  --c1:#8DB8F0; --c1bg:#1D3150; --c2:#E8B04A; --c2bg:#3A2E14; --c3:#5FD39A; --c3bg:#163626; --redbg:#4A211B;
+}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px calc(48px + env(safe-area-inset-bottom,0px))}
+h2{font-size:21px;margin:24px 0 4px;font-weight:700}
+p{margin:6px 0}
+.muted{color:var(--muted)}
+.intro{margin-top:18px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--surface2);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font-size:15px;font-weight:600;min-height:40px}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--c1);border-color:var(--c1);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0F1418}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .btn.primary{color:#0F1418} }
+.btn:disabled{opacity:.5;cursor:default}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=url],input[type=number],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{resize:vertical}
+.row{display:flex;gap:8px;align-items:center}
+.row > input{flex:1;min-width:0}
+.slider{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-top:12px}
+.slider label{font-size:15px;font-weight:600}
+.slider output{font-family:var(--mono);font-size:14px;text-align:right}
+.slider input{grid-column:1 / -1;width:100%;accent-color:var(--c1);min-height:28px}
+.slider small{grid-column:1 / -1;color:var(--muted);font-size:14px}
+.check{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:15px}
+.check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--c1);flex:none}
+.note{border-radius:8px;padding:10px 12px;margin:10px 0;font-size:15px}
+.note.warn{background:var(--c2bg);border-left:4px solid var(--c2)}
+.note p{margin:4px 0}
+details.help{border:1.5px solid var(--line);border-radius:8px;margin:8px 0;background:var(--surface)}
+details.help summary{padding:10px 12px;font-weight:600;cursor:pointer}
+details.help > div{padding:0 12px 12px}
+details.help ul,details.help ol{padding-left:20px;margin:6px 0}
+details.help li{margin:4px 0}
+code,pre{font-family:var(--mono);font-size:13px}
+code{background:var(--surface2);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+
+header.top{background:var(--panel);color:var(--onpanel);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.top .inner{max-width:760px;margin:0 auto;padding:12px 16px 12px}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.01em}
+.brand h1 a{color:inherit;text-decoration:none;display:inline-flex;align-items:baseline;gap:5px;padding:4px 0}
+.brand h1 a::before{content:"\2039";opacity:.6;font-weight:600}
+.brand h1 a:hover{text-decoration:underline;text-underline-offset:3px}
+.brand span{font-size:14px;opacity:.75}
+.brand .ver{margin-left:auto;font-family:var(--mono);font-size:12px;opacity:.6}
+.themebtn{display:inline-flex;align-items:center;gap:5px;margin-left:10px;align-self:center;background:transparent;border:1.5px solid rgba(255,255,255,.28);color:var(--onpanel);border-radius:6px;padding:3px 8px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2}
+.themebtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+@media (max-width:420px){ .brand > span:not(.ver){order:5;flex-basis:100%} }
+@media (max-width:340px){ .brand{flex-wrap:nowrap} .brand h1{white-space:nowrap} .brand > span:not(.ver){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} }
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{background:var(--surface2);border:1.5px solid var(--line);border-radius:999px;padding:4px 12px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;min-height:34px}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--c1bg);border-color:var(--c1);color:var(--c1)}
+.chip small{font-weight:500;opacity:.75}
+.grp{font-size:13px;font-weight:700;color:var(--muted);margin:10px 0 0;text-transform:uppercase;letter-spacing:.04em}
+.custom{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin-top:6px}
+.custom[hidden]{display:none}
+.custom label{font-size:13px;color:var(--muted);font-weight:600}
+.minfo{font-size:14px;color:var(--muted);margin-top:4px}
+.result{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0}
+.wrap{padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+.mini{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--panel);color:var(--onpanel);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:10px;font-size:15px;transform:translateY(110%);transition:transform .2s}
+.mini.show{transform:none}
+.mini .lamp{width:12px;height:12px;border-radius:50%;flex:none;background:var(--muted)}
+.mini.ok .lamp{background:var(--live);box-shadow:0 0 8px var(--live)} .mini.tight .lamp{background:var(--amber)} .mini.no .lamp{background:var(--red)}
+.mini .mt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini b{font-family:var(--mono);font-size:14px}
+.verdict{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700}
+.verdict .lamp{width:16px;height:16px;border-radius:50%;flex:none}
+.verdict.ok .lamp{background:var(--live);box-shadow:0 0 8px var(--live)}
+.verdict.tight .lamp{background:var(--amber)}
+.verdict.no .lamp{background:var(--red)}
+.verdict small{font-weight:500;color:var(--muted);font-size:15px}
+.stack{position:relative;height:30px;border-radius:6px;background:var(--surface2);margin:12px 0 4px;overflow:hidden;border:1.5px solid var(--line)}
+.stack span{position:absolute;top:0;bottom:0;transition:left .25s,width .25s}
+.stack .w{background:var(--c1)} .stack .kv{background:var(--c2)} .stack .ov{background:var(--muted)}
+.stack .cap{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--ink);transition:left .25s}
+.stack .over{background:repeating-linear-gradient(45deg,var(--red) 0 6px,transparent 6px 12px);opacity:.55}
+.slegend{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px;color:var(--muted)}
+.slegend i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:5px}
+.slegend b{font-family:var(--mono);font-size:12px;color:var(--ink);font-weight:500}
+.speed{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.speed div{background:var(--surface2);border-radius:8px;padding:6px 8px;text-align:center}
+.speed b{display:block;font-family:var(--mono);font-size:18px}
+.speed span{font-size:12px;color:var(--muted)}
+.qrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px;margin-top:6px}
+.qbtn{background:var(--surface2);border:1.5px solid var(--line);border-radius:8px;padding:6px 2px;font:inherit;color:var(--ink);cursor:pointer;text-align:center;min-height:52px}
+.qbtn b{display:block;font-size:13px}
+.qbtn small{display:block;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.qbtn[aria-pressed="true"]{background:var(--c1bg);border-color:var(--c1)}
+.qbtn[aria-pressed="true"] b{color:var(--c1)}
+.qdesc{font-size:15px;margin-top:6px}
+.wave{width:100%;height:120px;display:block;background:var(--surface);border:1.5px solid var(--line);border-radius:10px;margin-top:8px}
+.wave .grid{stroke:var(--line);stroke-width:1}
+.wave .true{stroke:var(--muted);stroke-width:2;fill:none;stroke-dasharray:4 3}
+.wave .q{stroke:var(--c1);stroke-width:2.5;fill:none}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;margin-top:4px;flex-wrap:wrap}
+.seg button{background:var(--surface2);border:none;padding:6px 12px;font-size:14px;font-weight:600;color:var(--ink);min-height:36px}
+.seg button[aria-pressed="true"]{background:var(--c1);color:#fff}
+:root[data-theme="dark"] .seg button[aria-pressed="true"]{color:#0F1418}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .seg button[aria-pressed="true"]{color:#0F1418} }
+.tblwrap{overflow-x:auto;margin-top:8px;border:1.5px solid var(--line);border-radius:10px}
+table.fit{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+table.fit th,table.fit td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
+table.fit th{background:var(--surface2);font-size:13px}
+table.fit th:first-child,table.fit td:first-child{text-align:left;position:sticky;left:0;background:var(--surface);z-index:1}
+table.fit th:first-child{background:var(--surface2)}
+table.fit td{font-family:var(--mono);font-size:12px;cursor:pointer}
+table.fit td b{display:block;font-size:13px}
+table.fit td.ok{background:var(--c3bg)} table.fit td.tight{background:var(--c2bg)} table.fit td.no{background:var(--redbg);color:var(--muted)}
+table.fit td.cur{outline:2.5px solid var(--ink);outline-offset:-2.5px}
+table.fit tr.cur td:first-child{font-weight:700}
+.hwlist{display:grid;gap:2px;margin-top:6px}
+.hwlist .check{margin-top:4px}
+.hwlist small{color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="inner">
+    <div class="brand"><h1><a href="../">LLM Lab</a></h1><span>Memory & quantization: will it fit?</span><span class="ver">v1.0</span><button class="themebtn" id="themeBtn" type="button"></button></div>
+  </div>
+</header>
+<main class="wrap">
+  <p class="intro">To run, a model’s weights and its working memory must fit in the GPU’s memory, and every token it writes means reading all of those weights once. Shrink the weights with <b>quantization</b> and the model fits in less memory and runs faster, for a small cost in quality.</p>
+
+  <h2>1. Model</h2>
+  <div id="models"></div>
+  <div class="custom" id="custom" hidden>
+    <div><label for="cP">Parameters (billions)</label><input type="number" id="cP" min="0.1" step="0.1"></div>
+    <div><label for="cA">Active per token (billions)</label><input type="number" id="cA" min="0.1" step="0.1"></div>
+    <div><label for="cL">Layers</label><input type="number" id="cL" min="1" step="1"></div>
+    <div><label for="cK">KV heads</label><input type="number" id="cK" min="1" step="1"></div>
+    <div><label for="cH">Head size</label><input type="number" id="cH" min="16" step="16"></div>
+  </div>
+  <div class="minfo" id="minfo"></div>
+
+  <div class="result" id="result" aria-live="polite">
+    <div class="verdict" id="verdict"><span class="lamp"></span><span id="vtext"></span></div>
+    <div class="stack" id="stack"><span class="w"></span><span class="kv"></span><span class="ov"></span><span class="over"></span><span class="cap"></span></div>
+    <div class="slegend" id="slegend"></div>
+    <div class="speed" id="speed"></div>
+  </div>
+
+  <h2>2. Quantization</h2>
+  <p class="muted" style="margin-top:0">How many bits store each weight. Models are trained at 16 bits.</p>
+  <div class="qrow" id="quants"></div>
+  <p class="qdesc" id="qdesc"></p>
+  <svg class="wave" id="wave" viewBox="0 0 400 120" preserveAspectRatio="none" aria-label="A smooth curve and the same curve stored with fewer bits"></svg>
+  <p class="muted" style="font-size:14px">Like an analog-to-digital converter: fewer bits means fewer levels, so each stored value is rounded further from the real one (dashed). Real quantization is smarter than this: it stores a scale for each small block of weights, so 4 bits works much better than it looks here.</p>
+
+  <h2>3. Context length</h2>
+  <div class="slider">
+    <label for="ctx">Context (tokens the model can keep in mind)</label><output id="ctxO"></output>
+    <input type="range" id="ctx" min="0" max="7" step="1">
+    <small>The KV cache stores every token in the context, for every layer. Longer context, more memory.</small>
+  </div>
+  <label class="f">KV cache stored as</label>
+  <div class="seg" role="group" aria-label="KV cache type"><button type="button" data-kv="f16">16-bit (default)</button><button type="button" data-kv="q8_0">8-bit</button><button type="button" data-kv="q4_0">4-bit</button></div>
+
+  <h2>4. Hardware</h2>
+  <div class="chips" id="hw"></div>
+  <p class="minfo" id="hwinfo"></p>
+
+  <h2>Will it fit? Every quantization on your lab’s hardware</h2>
+  <p class="muted" style="margin-top:0">For the model and context above. Each box shows the memory needed and a rough speed. Tap a box to select it.</p>
+  <div class="tblwrap"><table class="fit" id="fit"></table></div>
+  <details class="help"><summary>Choose the hardware in this table</summary><div><div class="hwlist" id="hwlist"></div></div></details>
+
+  <h2>What to notice</h2>
+  <details class="help"><summary>Speed comes from memory bandwidth, not GPU power</summary><div>
+    <p>To write each token, the GPU reads every weight once. So tokens per second is roughly <b>memory bandwidth ÷ model size</b>. A 5 GB model on a GPU that moves 500 GB/s can’t go much faster than 100 tokens per second. Halve the model with quantization and it roughly doubles in speed.</p>
+    <p>That’s why a Jetson Orin, with a lot of memory but about a fifth of a desktop GPU’s bandwidth, fits big models but runs them slowly.</p></div></details>
+  <details class="help"><summary>When it doesn’t fit on the GPU</summary><div>
+    <p>On a PC, Ollama and llama.cpp put the layers that don’t fit in the computer’s main memory and run them on the CPU. That memory is about 10–20 times slower than the GPU’s, so even a little spill-over slows everything down a lot. Watch the speed drop in the table when a model is just too big.</p>
+    <p>A Jetson has no separate GPU memory: the CPU and GPU share it (“unified memory”), with the operating system using a few GB. If it doesn’t fit there, it doesn’t run.</p></div></details>
+  <details class="help"><summary>Which quantization to use</summary><div><ul>
+    <li><b>Q4_K_M</b> is the usual choice: about a third of the 16-bit size with little loss. Ollama downloads this one unless you ask for another.</li>
+    <li><b>Q5_K_M, Q6_K, Q8_0</b> if it fits: closer to the original, slower.</li>
+    <li><b>Q3 and Q2</b> only to squeeze a bigger model in: answers get noticeably worse.</li>
+    <li>A bigger model at Q4 usually beats a smaller model at Q8 of the same file size.</li>
+  </ul></div></details>
+  <details class="help"><summary>Mixture of experts (Qwen3 30B-A3B)</summary><div><p>This model has 30 billion weights but only uses about 3 billion for each token: a small “router” picks a few experts from many. All of it must fit in memory, but it runs at the speed of a 3B model. A good fit for the 64 GB Orins.</p></div></details>
+  <details class="help"><summary>Setting the context and KV cache</summary><div><ul>
+    <li><b>llama.cpp:</b> <code>-c 8192</code> sets the context. <code>-fa on -ctk q8_0 -ctv q8_0</code> stores the KV cache at 8 bits.</li>
+    <li><b>Ollama:</b> the environment variable <code>OLLAMA_CONTEXT_LENGTH=8192</code>, or <code>num_ctx</code> in a request. <code>OLLAMA_FLASH_ATTENTION=1</code> and <code>OLLAMA_KV_CACHE_TYPE=q8_0</code> for an 8-bit KV cache.</li>
+    <li>Check the real numbers: <code>ollama ps</code> shows a model’s size and how much is on the GPU; llama.cpp prints its buffer sizes when it starts. Then measure the speed in Chat and compare it with the estimate here.</li>
+  </ul></div></details>
+  <div class="mini" id="mini" aria-hidden="true"><span class="lamp"></span><span class="mt" id="miniT"></span><b id="miniS"></b></div>
+  <p class="muted" style="font-size:14px">All numbers here are estimates. Real use is usually within about 10% for memory and within about 30% for speed.</p>
+</main>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id) };
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c] }) }
+  var GB = 1073741824;
+
+  /* p: parameters (billions), a: active per token, L: layers, K: KV heads, H: head size */
+  var MODELS = [
+    { g:"Llama", id:"l1", name:"Llama 3.2 1B", p:1.24, L:16, K:8, H:64 },
+    { g:"Llama", id:"l3", name:"Llama 3.2 3B", p:3.21, L:28, K:8, H:128 },
+    { g:"Llama", id:"l8", name:"Llama 3.1 8B", p:8.03, L:32, K:8, H:128 },
+    { g:"Llama", id:"l70", name:"Llama 3.3 70B", p:70.6, L:80, K:8, H:128 },
+    { g:"Qwen", id:"q06", name:"Qwen3 0.6B", p:0.6, L:28, K:8, H:128 },
+    { g:"Qwen", id:"q17", name:"Qwen3 1.7B", p:1.7, L:28, K:8, H:128 },
+    { g:"Qwen", id:"q4", name:"Qwen3 4B", p:4.0, L:36, K:8, H:128 },
+    { g:"Qwen", id:"q8", name:"Qwen3 8B", p:8.2, L:36, K:8, H:128 },
+    { g:"Qwen", id:"q14", name:"Qwen3 14B", p:14.8, L:40, K:8, H:128 },
+    { g:"Qwen", id:"q32", name:"Qwen3 32B", p:32.8, L:64, K:8, H:128 },
+    { g:"Qwen", id:"q30a3", name:"Qwen3 30B-A3B", p:30.5, a:3.3, L:48, K:4, H:128, moe:true },
+    { g:"Other", id:"custom", name:"Custom", p:7, a:7, L:32, K:8, H:128 }
+  ];
+  /* bits per weight, averaged over the whole file */
+  var QUANTS = [
+    { id:"F16", nb:16, bpw:16, q:"Original", d:"F16: the weights as trained, 16 bits each. Biggest and slowest; used to make the other versions." },
+    { id:"Q8_0", nb:8, bpw:8.5, q:"Same", d:"Q8_0: 8 bits per weight. Practically the same answers as the original, at half the size." },
+    { id:"Q6_K", nb:6, bpw:6.6, q:"Near", d:"Q6_K: about 6.6 bits. Very close to the original." },
+    { id:"Q5_K_M", nb:5, bpw:5.7, q:"Very good", d:"Q5_K_M: about 5.7 bits. A small step down from Q6, a little faster." },
+    { id:"Q4_K_M", nb:4, bpw:4.9, q:"Good", d:"Q4_K_M: about 4.9 bits. The usual choice: about a third of the original size with a small loss. Ollama’s default." },
+    { id:"Q3_K_M", nb:3, bpw:3.9, q:"Fair", d:"Q3_K_M: about 3.9 bits. Answers get noticeably worse, especially for small models." },
+    { id:"Q2_K", nb:2, bpw:3.0, q:"Poor", d:"Q2_K: about 3 bits. Only to squeeze a big model in; small models fall apart." }
+  ];
+  var KVB = { f16:2, q8_0:1.0625, q4_0:0.5625 };
+  var CTX = [2048, 4096, 8192, 16384, 32768, 65536, 131072, 262144];
+  /* mem: GB installed, bw: GB/s, use: GB the model can have, kind: gpu (spills to the PC's RAM) or jetson (unified) */
+  var HW = [
+    { id:"4060ti", name:"RTX 4060 Ti 16 GB", mem:16, bw:288, kind:"gpu" },
+    { id:"5060ti", name:"RTX 5060 Ti 16 GB", mem:16, bw:448, kind:"gpu" },
+    { id:"a4000", name:"RTX A4000 16 GB", mem:16, bw:448, kind:"gpu" },
+    { id:"4070tis", name:"RTX 4070 Ti Super 16 GB", mem:16, bw:672, kind:"gpu" },
+    { id:"4080", name:"RTX 4080 16 GB", mem:16, bw:717, kind:"gpu" },
+    { id:"5080", name:"RTX 5080 16 GB", mem:16, bw:960, kind:"gpu" },
+    { id:"a5000", name:"RTX A5000 24 GB", mem:24, bw:768, kind:"gpu" },
+    { id:"3090", name:"RTX 3090 24 GB", mem:24, bw:936, kind:"gpu" },
+    { id:"4090", name:"RTX 4090 24 GB", mem:24, bw:1008, kind:"gpu" },
+    { id:"xav32", name:"Jetson AGX Xavier 32 GB", mem:32, bw:137, kind:"jetson" },
+    { id:"orin32", name:"Jetson AGX Orin 32 GB", mem:32, bw:205, kind:"jetson" },
+    { id:"orin64", name:"Jetson AGX Orin 64 GB", mem:64, bw:205, kind:"jetson" }
+  ];
+  var SYS_BW = 50;      /* a PC's main memory, GB/s (dual-channel DDR4/DDR5, roughly) */
+  var EFF = 0.65;       /* share of the bandwidth a real run gets */
+  var MOE_EFF = 0.6;    /* mixture of experts: picking experts and scattered reads cost extra */
+  function usable(h){ return h.kind === "jetson" ? h.mem - 4 : h.mem - 0.6 }
+
+  var KEY = "ll-memory";
+  var S = { model:"l8", quant:"Q4_K_M", ctx:2, kv:"f16", hw:"4060ti", lab:["4060ti","3090","xav32","orin64"],
+            custom:{ p:7, a:7, L:32, K:8, H:128 } };
+  try { var sv = JSON.parse(localStorage.getItem(KEY) || "{}"); Object.assign(S, sv); } catch(e){}
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)) } catch(e){} }
+  function byId(list, id){ for(var i = 0; i < list.length; i++) if(list[i].id === id) return list[i]; return list[0]; }
+  function model(){ var m = byId(MODELS, S.model); if(m.id === "custom") m = Object.assign({}, m, S.custom); return m; }
+
+  /* ---------- The estimate ---------- */
+  function estimate(m, q, ctx, kv, h){
+    var w = m.p * 1e9 * q.bpw / 8 / GB;
+    var kvc = 2 * m.L * m.K * m.H * ctx * KVB[kv] / GB;
+    var ov = 0.5 + 0.25 * ctx / 8192;                         /* working buffers; grow with context */
+    var need = w + kvc + ov, cap = usable(h);
+    var r = { w:w, kv:kvc, ov:ov, need:need, cap:cap, h:h };
+    var active = (m.a || m.p) / m.p;
+    var readGPU, readCPU = 0;
+    if(need <= cap){ r.fit = need <= cap * 0.9 ? "ok" : "tight"; r.gpuShare = 1; readGPU = w * active + kvc * 0.5; }
+    else if(h.kind === "gpu" && cap > kvc + ov + 0.5){
+      /* layers that don't fit run on the CPU from the PC's main memory */
+      r.fit = "spill"; r.gpuShare = (cap - kvc - ov) / w;
+      readGPU = w * r.gpuShare * active + kvc * 0.5; readCPU = w * (1 - r.gpuShare) * active;
+    } else { r.fit = "no"; r.gpuShare = 0; }
+    if(r.fit !== "no"){
+      var sec = readGPU / (h.bw * EFF) + readCPU / (SYS_BW * EFF);
+      r.tps = (m.a && m.a < m.p ? MOE_EFF : 1) / sec;
+    }
+    return r;
+  }
+  function g1(x){ return x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2) }
+  function tpsTxt(t){ return t >= 10 ? t.toFixed(0) : t.toFixed(1) }
+  function feel(t){
+    return t >= 40 ? "faster than you can read" : t >= 15 ? "comfortable reading speed" : t >= 6 ? "a bit slow, still usable" : t >= 2 ? "slow: a word every second or so" : "very slow";
+  }
+
+  /* ---------- Controls ---------- */
+  var groups = {};
+  MODELS.forEach(function(m){ (groups[m.g] = groups[m.g] || []).push(m) });
+  $("models").innerHTML = Object.keys(groups).map(function(g){
+    return '<div class="grp">' + g + '</div><div class="chips">' + groups[g].map(function(m){
+      return '<button type="button" class="chip" data-m="' + m.id + '">' + esc(m.name.replace(/^(Llama 3\.\d|Qwen3) /, "")) + '</button>';
+    }).join("") + '</div>';
+  }).join("");
+  $("models").addEventListener("click", function(e){ var b = e.target.closest("[data-m]"); if(!b) return; S.model = b.getAttribute("data-m"); save(); refresh(); });
+  ["P","A","L","K","H"].forEach(function(k){
+    var f = { P:"p", A:"a", L:"L", K:"K", H:"H" }[k];
+    $("c" + k).value = S.custom[f];
+    $("c" + k).addEventListener("input", function(){ var v = +this.value; if(v > 0){ S.custom[f] = v; if(f === "p" && S.custom.a > v) S.custom.a = v; save(); refresh(); } });
+  });
+
+  $("quants").innerHTML = QUANTS.map(function(q){ return '<button type="button" class="qbtn" data-q="' + q.id + '"><b>' + q.id + '</b><small>' + q.bpw + ' bits</small><small>' + q.q + '</small></button>' }).join("");
+  $("quants").addEventListener("click", function(e){ var b = e.target.closest("[data-q]"); if(!b) return; S.quant = b.getAttribute("data-q"); save(); refresh(); });
+
+  $("ctx").value = S.ctx;
+  $("ctx").addEventListener("input", function(){ S.ctx = +this.value; save(); refresh(); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-kv]"), function(b){ b.onclick = function(){ S.kv = b.getAttribute("data-kv"); save(); refresh(); } });
+
+  $("hw").innerHTML = HW.map(function(h){ return '<button type="button" class="chip" data-h="' + h.id + '">' + esc(h.name) + '</button>' }).join("");
+  $("hw").addEventListener("click", function(e){ var b = e.target.closest("[data-h]"); if(!b) return; S.hw = b.getAttribute("data-h"); save(); refresh(); });
+  $("hwlist").innerHTML = HW.map(function(h){ return '<label class="check"><input type="checkbox" data-lab="' + h.id + '"><span>' + esc(h.name) + ' <small>· ' + h.bw + ' GB/s</small></span></label>' }).join("");
+  $("hwlist").addEventListener("change", function(e){
+    var id = e.target.getAttribute("data-lab"); if(!id) return;
+    S.lab = HW.map(function(h){ return h.id }).filter(function(x){ var c = document.querySelector('[data-lab="' + x + '"]'); return c && c.checked });
+    save(); refresh();
+  });
+  $("fit").addEventListener("click", function(e){
+    var td = e.target.closest("td[data-q]"); if(!td) return;
+    S.quant = td.getAttribute("data-q"); S.hw = td.getAttribute("data-h"); save(); refresh();
+  });
+
+  function drawWave(bits){
+    var W = 400, H = 120, n = 200, levels = Math.pow(2, Math.min(bits, 8));
+    function f(x){ return 0.55 * Math.sin(x * 2.2) + 0.3 * Math.sin(x * 5.3 + 1) + 0.1 * Math.sin(x * 11) }
+    var g = "", t = "", qd = "";
+    for(var k = 1; k < Math.min(levels, 32); k++){ var yy = H - k / Math.min(levels, 32) * H; g += '<line class="grid" x1="0" x2="' + W + '" y1="' + yy + '" y2="' + yy + '"/>'; }
+    for(var i = 0; i <= n; i++){
+      var x = i / n * 6.3, v = (f(x) + 1) / 2;                       /* 0..1 */
+      var qv = Math.round(v * (levels - 1)) / (levels - 1);
+      var px = i / n * W;
+      t += (i ? "L" : "M") + px.toFixed(1) + " " + (H - v * (H - 8) - 4).toFixed(1);
+      qd += (i ? "L" : "M") + px.toFixed(1) + " " + (H - qv * (H - 8) - 4).toFixed(1);
+    }
+    $("wave").innerHTML = (levels <= 32 ? g : "") + '<path class="true" d="' + t + '"/><path class="q" d="' + qd + '"/>' +
+      '<text x="8" y="16" font-size="12" fill="currentColor" style="font-family:var(--mono)">' + (bits >= 16 ? "16 bits: 65,536 levels" : bits + " bits: " + levels + " levels") + '</text>';
+  }
+
+  /* ---------- Draw ---------- */
+  function refresh(){
+    var m = model(), q = byId(QUANTS, S.quant), h = byId(HW, S.hw), ctx = CTX[S.ctx];
+    Array.prototype.forEach.call(document.querySelectorAll("[data-m]"), function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-m") === S.model ? "true" : "false") });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-q].qbtn"), function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-q") === S.quant ? "true" : "false") });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-h]"), function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-h") === S.hw ? "true" : "false") });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-kv]"), function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-kv") === S.kv ? "true" : "false") });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-lab]"), function(c){ c.checked = S.lab.indexOf(c.getAttribute("data-lab")) >= 0 });
+    $("custom").hidden = S.model !== "custom";
+    $("minfo").innerHTML = esc(m.name) + ": " + m.p + " billion weights" + (m.a && m.a < m.p ? ", " + m.a + " billion used per token" : "") +
+      " · " + m.L + " layers · KV cache " + g1(2 * m.L * m.K * m.H * KVB.f16 / 1024) + " KB per token at 16 bits";
+    $("ctxO").textContent = ctx.toLocaleString() + " (" + (ctx / 1024) + "K)";
+    $("qdesc").textContent = q.d;
+    drawWave(q.nb);
+    $("hwinfo").textContent = h.name + ": " + h.mem + " GB" + (h.kind === "jetson" ? " shared by the CPU and GPU (about " + usable(h) + " GB left for the model after the operating system)" : " on the GPU (about " + g1(usable(h)) + " GB left after the driver and display)") + ", " + h.bw + " GB/s memory bandwidth.";
+
+    var r = estimate(m, q, ctx, S.kv, h);
+    var vt, cls;
+    if(r.fit === "ok"){ cls = "ok"; vt = "Fits on the " + h.name + " <small>· " + g1(r.cap - r.need) + " GB to spare</small>"; }
+    else if(r.fit === "tight"){ cls = "tight"; vt = "Fits, just <small>· only " + g1(r.cap - r.need) + " GB to spare</small>"; }
+    else if(r.fit === "spill"){ cls = "no"; vt = "Too big for the GPU <small>· " + Math.round(r.gpuShare * 100) + "% on the GPU, the rest runs on the CPU</small>"; }
+    else { cls = "no"; vt = "Doesn’t fit <small>· needs " + g1(r.need) + " GB, has about " + g1(r.cap) + " GB</small>"; }
+    $("verdict").className = "verdict " + cls; $("vtext").innerHTML = vt;
+    $("mini").className = "mini " + cls + ($("mini").classList.contains("show") ? " show" : "");
+    $("miniT").textContent = m.name + " " + q.id + " · " + (ctx / 1024) + "K · " + h.name.replace(/ \d+ GB$/, "") + " · " + g1(r.need) + "/" + g1(r.cap) + " GB";
+    $("miniS").textContent = r.tps ? tpsTxt(r.tps) + " tok/s" : "won’t fit";
+
+    var scale = Math.max(r.need, r.cap) * 1.04, sp = $("stack").children, x = 0;
+    [[r.w, 0], [r.kv, 1], [r.ov, 2]].forEach(function(p){ sp[p[1]].style.left = (x / scale * 100) + "%"; sp[p[1]].style.width = (p[0] / scale * 100) + "%"; x += p[0]; });
+    sp[3].style.left = (Math.min(r.cap, r.need) / scale * 100) + "%"; sp[3].style.width = (Math.max(0, r.need - r.cap) / scale * 100) + "%";
+    sp[4].style.left = "calc(" + (r.cap / scale * 100) + "% - 1.5px)";
+    $("slegend").innerHTML = '<span><i style="background:var(--c1)"></i>weights <b>' + g1(r.w) + ' GB</b></span>' +
+      '<span><i style="background:var(--c2)"></i>KV cache <b>' + g1(r.kv) + ' GB</b></span>' +
+      '<span><i style="background:var(--muted)"></i>working <b>' + g1(r.ov) + ' GB</b></span>' +
+      '<span><i style="background:var(--ink);width:3px"></i>available <b>' + g1(r.cap) + ' GB</b></span>';
+    $("speed").innerHTML = r.tps
+      ? '<div><b>' + tpsTxt(r.tps) + '</b><span>tokens / s (estimate)</span></div><div><b>' + g1(r.need) + '</b><span>GB needed</span></div><div><b style="font-size:14px;font-family:var(--sans)">' + feel(r.tps) + '</b><span>how it feels</span></div>'
+      : '<div><b>–</b><span>tokens / s</span></div><div><b>' + g1(r.need) + '</b><span>GB needed</span></div><div><b style="font-size:14px;font-family:var(--sans)">' + (h.kind === "jetson" ? "won’t load" : "too big even to share") + '</b><span>how it feels</span></div>';
+
+    /* the table */
+    var lab = HW.filter(function(x){ return S.lab.indexOf(x.id) >= 0 });
+    if(lab.indexOf(h) < 0) lab.push(h);
+    var html = '<thead><tr><th>Quantization</th>' + lab.map(function(x){ return '<th>' + esc(x.name) + '</th>' }).join("") + '</tr></thead><tbody>';
+    QUANTS.forEach(function(qq){
+      html += '<tr' + (qq.id === S.quant ? ' class="cur"' : '') + '><td>' + qq.id + '</td>';
+      lab.forEach(function(x){
+        var e = estimate(m, qq, ctx, S.kv, x), c = e.fit === "spill" ? "no" : e.fit;
+        var cur = qq.id === S.quant && x.id === S.hw;
+        html += '<td class="' + c + (cur ? " cur" : "") + '" data-q="' + qq.id + '" data-h="' + x.id + '"><b>' + (e.tps ? tpsTxt(e.tps) + " tok/s" : "won’t fit") + '</b>' +
+          g1(e.need) + ' GB' + (e.fit === "spill" ? " · " + Math.round(e.gpuShare * 100) + "% GPU" : "") + '</td>';
+      });
+      html += '</tr>';
+    });
+    $("fit").innerHTML = html + '</tbody>';
+  }
+  refresh();
+  /* show the slim bar at the bottom once the result card has scrolled off the screen */
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(en){ $("mini").classList.toggle("show", !en[0].isIntersecting && en[0].boundingClientRect.top < 0) }).observe($("result"));
+  }
+})();
+</script>
+<script>
+/* Theme button: cycles Auto (follow the device), Light and Dark; the choice is shared by every LLM Lab page */
+(function(){
+  var b=document.getElementById("themeBtn"); if(!b) return;
+  var ICON={auto:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>',
+    light:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    dark:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'};
+  var NAME={auto:"Auto",light:"Light",dark:"Dark"}, NEXT={auto:"light",light:"dark",dark:"auto"};
+  function get(){ try{ var t=localStorage.getItem("ll-theme"); return t==="light"||t==="dark"?t:"auto" }catch(e){ return "auto" } }
+  function apply(t){
+    if(t==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme",t);
+    b.innerHTML=ICON[t]+"<span>"+NAME[t]+"</span>";
+    b.setAttribute("aria-label","Color theme: "+NAME[t]+". Change to "+NAME[NEXT[t]]);
+    b.title="Color theme: "+NAME[t]+(t==="auto"?" (follows this device)":"");
+  }
+  b.addEventListener("click",function(){ var t=NEXT[get()]; try{ if(t==="auto") localStorage.removeItem("ll-theme"); else localStorage.setItem("ll-theme",t) }catch(e){} apply(t); });
+  apply(get());
+})();
+</script>
+</body>
+</html>

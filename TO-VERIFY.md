@@ -40,6 +40,18 @@ Each item says where it appears: tool → tab or page.
 - [ ] **Ollama defaults:** temperature 0.8, top-k 40, top-p 0.9, min-p 0. *Sampling → presets*
 - [ ] **Setting names:** llama-server `--temp`, `--top-k`, `--top-p`, `--min-p`; Ollama `temperature`, `top_k`, `top_p`, `min_p` in a Modelfile `PARAMETER` line or a request’s `options`. *Sampling → Where these settings live*
 
+## Memory & quantization
+
+- [ ] **Your lab’s GPUs:** which cards the PCs have. The list and the default table columns (RTX 4060 Ti 16 GB, RTX 3090 24 GB) are guesses. *Memory → Hardware and table*
+- [ ] **Model shapes** (parameters, layers, KV heads, head size): Llama 3.2 1B 1.24B/16/8/64; 3.2 3B 3.21B/28/8/128; 3.1 8B 8.03B/32/8/128; 3.3 70B 70.6B/80/8/128; Qwen3 0.6B/1.7B 28/8/128; 4B 36/8/128; 8B 8.2B/36/8/128; 14B 14.8B/40/8/128; 32B 32.8B/64/8/128; 30B-A3B 30.5B, 3.3B active, 48/4/128. *Memory → Model*
+- [ ] **Bits per weight:** Q8_0 8.5, Q6_K 6.6, Q5_K_M 5.7, Q4_K_M 4.9, Q3_K_M 3.9, Q2_K about 3.0. *Memory → Quantization*
+- [ ] **Bandwidths (GB/s):** 4060 Ti 288, 5060 Ti 448, A4000 448, 4070 Ti Super 672, 4080 717, 5080 960, A5000 768, 3090 936, 4090 1008, Xavier 137, Orin 205. *Memory → Hardware*
+- [ ] **Usable memory:** GPU about 0.6 GB less than its size (driver, display); Jetson about 4 GB less (operating system). *Memory → Hardware note*
+- [ ] **Working memory:** about 0.5 GB plus 0.25 GB per 8K of context. *Memory → bar*
+- [ ] **Speed formula:** 65% of the memory bandwidth ÷ GB read per token; PC main memory 50 GB/s when layers spill to the CPU; mixture of experts at 60% of that. Check against Chat’s tok/s on real hardware. *Memory → speed and table*
+- [ ] **Ollama’s default download is Q4_K_M.** *Memory → Quantization*
+- [ ] **Settings:** llama.cpp `-fa on -ctk q8_0 -ctv q8_0`; Ollama `OLLAMA_CONTEXT_LENGTH`, `num_ctx`, `OLLAMA_FLASH_ATTENTION=1`, `OLLAMA_KV_CACHE_TYPE=q8_0`; `ollama ps` shows size and GPU share. *Memory → What to notice*
+
 ## Confirmed
 
 (none yet)
