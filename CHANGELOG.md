@@ -5,6 +5,7 @@ Each tool has its own version number, shown in its header bar.
 
 ## Home page (`index.html`)
 
+- **v1.10** Book card: v1.6
 - **v1.9** Added the Local vs. cloud card; book card: v1.5
 - **v1.8** Added the Tools & agents card; book card: v1.4
 - **v1.7** Added the RAG card; book card: v1.3
@@ -40,6 +41,7 @@ Each tool has its own version number, shown in its header bar.
 
 ## Book (`book/`)
 
+- **v1.6** New chapter 11, Agent teams (a scout, gatherer, illustrator and editor in Hermes Agent on local and cloud models, hand-off files, image models, prompt injection) and chapter 12, Capstone (an eight-week team project with rules, safety tests, measuring and grading); chapter 1 and chapter 9 point to them; Glossary adds agent team, ComfyUI, contract, delegation, diffusion model, image model, least privilege, orchestrator, prompt injection, subagent and toolset; PDFs rebuilt
 - **v1.5** New chapter 10, Local vs. cloud; chapter 1 lists the new tool; Glossary adds API key, break-even, cloud, hybrid, local model, open-weight model, price per million tokens and utilization; PDFs rebuilt
 - **v1.4** New chapter 9, Tools & agents; chapter 1 lists the new tool; Glossary adds agent loop, Hermes Agent, human in the loop, MCP, step limit, tool, tool call and tool result; PDFs rebuilt
 - **v1.3** New chapter 8, RAG; chapter 1 lists the new tool; Glossary adds BM25, chunk, citation, cosine similarity, embedding, embedding model, fine-tuning, hybrid search, keyword search, overlap, vector and vector database, and a RAG meaning for top-k; PDFs rebuilt

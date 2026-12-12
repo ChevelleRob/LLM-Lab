@@ -102,7 +102,7 @@ Return errors as information. When `write_tag` is asked for 70 ft/min, it answer
 Writing the tools and the loop yourself is a good way to learn, and it's only about a hundred lines. Two things make it easier for real use:
 
 - **MCP (Model Context Protocol)** is a standard way to package tools as a small server, so one set of tools (a historian, a CMMS, a file folder) can be used by any agent program that speaks MCP, instead of being rewritten for each one.
-- **Agent programs** provide the loop, approvals, logging, memory between sessions and a library of tools. **Hermes Agent**, from Nous Research, is an open-source one that can run on your own hardware and talk to a local llama.cpp or Ollama server through the same OpenAI-compatible API used throughout this book.
+- **Agent programs** provide the loop, approvals, logging, memory between sessions and a library of tools. **Hermes Agent**, from Nous Research, is an open-source one that can run on your own hardware and talk to a local llama.cpp or Ollama server through the same OpenAI-compatible API used throughout this book. Chapter 11 uses it to build a team of agents.
 
 Everything in this chapter still applies when you use one: it sends tool lists, gets tool calls back, runs them and loops. When it misbehaves, look at the calls and the results.
 

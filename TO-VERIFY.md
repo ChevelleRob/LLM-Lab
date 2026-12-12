@@ -78,7 +78,7 @@ Each item says where it appears: tool → tab or page.
 - [ ] **Ollama’s `/v1/chat/completions` accepts `tools`** and returns `tool_calls` with `arguments` as a JSON string, and accepts `role: "tool"` messages with `tool_call_id` for models tagged with tool support. *Tools & agents → live mode*
 - [ ] **Qwen3 and Llama 3.x tool calls as plain text** look like `<tool_call>{...}</tool_call>` (Qwen, Hermes format) or a bare JSON object with `name` and `parameters` (Llama), when the server doesn’t parse them. *Tools & agents → text-call fallback*
 - [ ] **An 8B model** follows the examples’ steps roughly, honors denied approvals and range errors, and refuses to start the conveyor. *Tools & agents → all situations; Book ch. 9 → Try it*
-- [ ] **Hermes Agent** (Nous Research): open source, runs on your own hardware, and works with a local llama.cpp or Ollama server through the OpenAI-compatible API; whether it supports MCP. *Book ch. 9 → MCP and agent programs*
+- [ ] **Hermes Agent** (Nous Research): open source, runs on your own hardware, and works with a local llama.cpp or Ollama server through the OpenAI-compatible API; supports MCP (web search, December 2026: yes, as client and server). *Book ch. 9 → MCP and agent programs*
 
 ## Local vs. cloud
 
@@ -88,6 +88,19 @@ Each item says where it appears: tool → tab or page.
 - [ ] **Q4_K_M file sizes**: Llama 3.1 8B 4.9 GB, Qwen3 14B 9.0 GB, Qwen3 32B 19.8 GB, Llama 3.3 70B 42.5 GB. *Local vs. cloud → models*
 - [ ] **Licenses**: Llama’s community license and Qwen3’s Apache 2.0 allow business use, with conditions (Llama’s for very large companies and naming). *Book ch. 10 → Reliability and control*
 - [ ] **`/no_think`** in the measuring prompt turns off Qwen3 thinking on both servers. *Local vs. cloud → Measure*
+
+## Agent teams and capstone (book ch. 11–12)
+
+Found by web search in December 2026; the official docs site couldn’t be read from the build machine, so check each against the docs for the version you install.
+
+- [ ] **Hermes Agent basics**: MIT license; Linux, macOS and Windows through WSL2; installed with the `install.sh` script from the Hermes site, then `hermes setup`; tools, toolsets, skills, memory, cron, a messaging gateway and MCP. *Ch. 11 → Hermes Agent in one page*
+- [ ] **64K context minimum** for the model Hermes uses. *Ch. 11*
+- [ ] **Custom endpoint settings**: `model.provider: custom`, `model.base_url`, and `model.default` (some examples use `model.model`); Ollama also offers `ollama launch hermes`. *Ch. 11 → settings sketch*
+- [ ] **Delegation**: `delegate_task`; subagents start fresh and return only a summary; `delegation.model` / `delegation.provider` (and a base URL) set one model for all subagents; per-task model overrides in newer versions; `max_concurrent_children` (sources say 3 or 10 by default) and `max_spawn_depth` (default 1). *Ch. 11 → One orchestrator, with subagents*
+- [ ] **Image generation**: the built-in tool uses FAL (a key or a Nous subscription); local ComfyUI only through community plugins, selected with `image_gen.provider`. *Ch. 11 → Making pictures*
+- [ ] **Image model memory and licenses**: SDXL about 8 GB; FLUX.1 schnell/dev about 12–16 GB at 8-bit; FLUX.1 schnell Apache 2.0; FLUX.1 dev non-commercial. *Ch. 11 → Making pictures*
+- [ ] **Web search backends**: Firecrawl by default, also Tavily, Exa and Parallel; each needs its own key. *Ch. 11–12*
+- [ ] **An eight-week plan is realistic** for a team of four. Adjust after the first run of the course. *Ch. 12*
 
 ## Confirmed
 

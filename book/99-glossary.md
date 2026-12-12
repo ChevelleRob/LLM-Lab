@@ -4,6 +4,8 @@
 
 **Agent loop**: send the conversation and tools to the model, run any tool calls it makes, add the results, and repeat until it answers.
 
+**Agent team (multi-agent system)**: several agents, each with its own instructions, tools and often its own model, sharing one job.
+
 **API key**: a secret string that identifies you to a cloud service and lets it bill you. Treat it like a password.
 
 **API**: the set of requests a server understands. Ollama and llama.cpp both speak the **OpenAI-compatible API**, mainly `/v1/chat/completions`.
@@ -24,9 +26,17 @@
 
 **Cloud (cloud service)**: a model run by a company in its data center, reached over the internet and usually paid for per token.
 
+**ComfyUI**: a program for running image models on your own GPU, often used as a local image backend for agents.
+
 **Context (context window, context length)**: how many tokens the model can keep in mind at once, counting the system prompt, the whole conversation and the reply. The server sets it (`-c` in llama.cpp, `num_ctx` in Ollama).
 
+**Contract (hand-off format)**: the agreed format of the files or messages one agent passes to the next.
+
 **Cosine similarity**: how close two vectors point in the same direction, from 1 (same meaning) down to 0 (unrelated). Used to compare embeddings.
+
+**Delegation**: an agent handing part of its job to a subagent.
+
+**Diffusion model**: a kind of image model that starts from random noise and removes it step by step, steered by a text prompt.
 
 **Embedding**: a list of numbers (a vector) that stands for the meaning of a piece of text. Texts with similar meanings get similar embeddings.
 
@@ -48,7 +58,7 @@
 
 **Hallucination**: a confident answer that is made up. Running out of context, or asking about things the model never learned, are common causes.
 
-**Hermes Agent**: an open-source agent program from Nous Research that can use a local llama.cpp or Ollama server.
+**Hermes Agent**: an open-source agent program from Nous Research that can use a local llama.cpp or Ollama server. See Chapter 9 and Chapter 11.
 
 **Hugging Face**: the main website for sharing models (`huggingface.co`).
 
@@ -57,6 +67,8 @@
 **Hybrid search**: using keyword search and meaning search together and combining the results.
 
 **Hybrid**: using a local model for some jobs and a cloud model for others, often choosing by how sensitive the data is and how hard the job is.
+
+**Image model**: a model that makes pictures from a text prompt instead of writing text.
 
 **Jetson**: Nvidia's small computers with a built-in GPU, for robots and edge devices. The AGX Xavier and AGX Orin share one pool of memory between the CPU and GPU.
 
@@ -67,6 +79,8 @@
 **KV cache**: the key and value numbers the model keeps for every token so far, in every layer. It grows with the context.
 
 **Layer**: one of the repeated blocks a model is built from. Llama 3.1 8B has 32.
+
+**Least privilege**: giving each agent only the tools its job needs, so a mistake or a trick can do little harm.
 
 **llama.cpp**: an open-source program that runs GGUF models on CPUs and GPUs, with a server (`llama-server`).
 
@@ -84,11 +98,15 @@
 
 **Open-weight model**: a model whose weights anyone can download and run, such as Llama and Qwen. It comes with a license.
 
+**Orchestrator**: the agent that receives the whole job and hands parts of it to other agents.
+
 **Overlap (chunk overlap)**: repeating the end of one chunk at the start of the next, so a fact on the boundary isn’t split.
 
 **Parameter**: another word for a weight. "8B" means 8 billion parameters.
 
 **Price per million tokens**: how cloud services charge, with separate prices for tokens in and tokens out.
+
+**Prompt injection**: text in a web page, document or tool result written to look like instructions, so a model follows it instead of yours.
 
 **Prompt**: the text sent to the model: the system prompt plus the conversation.
 
@@ -114,6 +132,8 @@
 
 **Structured output**: making the model answer in a fixed format such as JSON. Servers can force it with `response_format`.
 
+**Subagent**: an agent started by another agent for part of a job. It starts with a fresh conversation and returns only a summary.
+
 **Summary (of a conversation)**: a short version of older messages put in their place when the context is full. It keeps the gist and loses details.
 
 **System prompt**: instructions sent before the conversation, every time, to set the model's behavior.
@@ -131,6 +151,8 @@
 **Tool call (function call)**: a model’s request to run a tool, as JSON with the tool’s name and arguments. The program, not the model, runs it.
 
 **Tool result**: what the program sends back to the model after running a tool, as a message with the role `tool`.
+
+**Toolset**: a group of tools that can be turned on or off together.
 
 **Top-k**: a sampler setting that keeps only the k most likely tokens. In RAG, the k best-scoring chunks that go into the prompt.
 

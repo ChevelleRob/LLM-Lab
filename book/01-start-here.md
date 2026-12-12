@@ -37,6 +37,8 @@ Chapter 5 explains why the amount of memory decides which models you can run, an
 
 Every tool works on a phone. Sampling, Memory & quantization, Context window and part of Tokens work anywhere, even with no model running. Chat, and the real-model part of Tokens, need a model server on the lab network (Chapter 2).
 
+Chapter 11 puts it all together with a team of agents built in Hermes Agent, and Chapter 12 is a capstone project where you build one.
+
 ## How to use this book
 
 - Read a chapter, then open its tool and do the **Try it** activities.
